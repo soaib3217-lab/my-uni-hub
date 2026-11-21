@@ -272,7 +272,7 @@ CLAUDE_MODEL_NAME="anthropic/claude-3.5-haiku"
 To enable zero-cost file uploads to your Google Drive:
 
 1. Create a new [Google Apps Script](https://script.google.com/).
-2. Implement handlers for `get_upload_url`, `make_public`, and `delete` using the Google Drive service.
+2. Implement handlers for `get_upload_url`, `make_public`, and `delete` using the Google Drive service. The `get_upload_url` response must include the resumable `uploadUrl` and the short-lived Google OAuth access token as `accessToken`; the Next.js proxy signs that token into an upload credential and never sends the raw token to the browser.
 3. Deploy the script as a **Web App**:
    - **Execute as**: *Me*
    - **Who has access**: *Anyone*

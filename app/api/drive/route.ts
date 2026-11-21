@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
+import jwt from 'jsonwebtoken';
 import { getAuthenticatedUser, checkRateLimit, sanitizeString, getClientIp } from '@/lib/security';
 import { supabaseServer } from '@/lib/supabaseServer';
 
 // Strict regex to ensure upload URLs only target official Google Drive resumable upload sessions
 const GOOGLE_DRIVE_UPLOAD_REGEX = /^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?uploadType=resumable&upload_id=[a-zA-Z0-9_-]+/;
+const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_for_dev_only';
 
 export async function POST(request: Request) {
     try {
@@ -97,6 +99,26 @@ export async function POST(request: Request) {
             );
         }
 
+        if (!res.ok || data.success === false) {
+            return NextResponse.json(
+                { success: false, error: data.error || `Storage service returned HTTP ${res.status}.` },
+                { status: res.status >= 400 ? res.status : 502 }
+            );
+        }
+
+        // Keep the Google access token out of the browser. The client sends this
+        // short-lived, user-bound credential back when uploading each chunk.
+        const accessToken = data.accessToken || data.token;
+        if (action === 'get_upload_url' && accessToken && data.uploadUrl) {
+            data.uploadCredential = jwt.sign(
+                { userId: user.id, uploadUrl: data.uploadUrl, accessToken: String(accessToken) },
+                JWT_SECRET,
+                { expiresIn: '1h', algorithm: 'HS256' }
+            );
+            delete data.accessToken;
+            delete data.token;
+        }
+
         return NextResponse.json(data);
     } catch (err: any) {
         console.error('Drive proxy error:', err);
@@ -143,12 +165,33 @@ export async function PUT(request: Request) {
 
         const contentRange = request.headers.get('content-range');
         const contentType = request.headers.get('content-type') || 'application/octet-stream';
+        const uploadCredential = request.headers.get('x-upload-credential');
 
         const forwardHeaders: Record<string, string> = {
             'Content-Type': contentType,
         };
         if (contentRange) {
             forwardHeaders['Content-Range'] = contentRange;
+        }
+
+        if (uploadCredential) {
+            try {
+                const credential = jwt.verify(uploadCredential, JWT_SECRET, {
+                    algorithms: ['HS256'],
+                }) as { userId?: string; uploadUrl?: string; accessToken?: string };
+
+                if (
+                    credential.userId !== user.id ||
+                    credential.uploadUrl !== uploadUrl ||
+                    !credential.accessToken
+                ) {
+                    return NextResponse.json({ success: false, error: 'Invalid upload credential.' }, { status: 403 });
+                }
+
+                forwardHeaders.Authorization = `Bearer ${credential.accessToken}`;
+            } catch {
+                return NextResponse.json({ success: false, error: 'Expired or invalid upload credential.' }, { status: 403 });
+            }
         }
 
         const bodyBuffer = Buffer.from(await request.arrayBuffer());
@@ -162,10 +205,20 @@ export async function PUT(request: Request) {
         });
 
         const resText = await driveRes.text();
-        return new NextResponse(resText, {
+        let responseBody: unknown = resText;
+        try {
+            responseBody = JSON.parse(resText);
+        } catch {
+            // Google may return an empty body for 308 and plain text for errors.
+        }
+
+        if (!driveRes.ok && driveRes.status !== 308) {
+            console.error('Google Drive upload rejected:', driveRes.status, resText.slice(0, 500));
+        }
+
+        return NextResponse.json(responseBody, {
             status: driveRes.status,
             headers: {
-                'Content-Type': 'application/json',
                 'Range': driveRes.headers.get('range') || ''
             }
         });

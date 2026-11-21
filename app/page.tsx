@@ -961,20 +961,28 @@ export default function Home() {
                 try {
                     const data = JSON.parse(text);
                     if (data && (data.success !== undefined || data.uploadUrl || data.fileId)) {
+                        if (!proxyRes.ok || data.success === false) {
+                            throw new Error(data.error || `Storage service returned HTTP ${proxyRes.status}.`);
+                        }
                         return data;
                     }
                 } catch {
-                    // Not valid JSON
+                    if (!proxyRes.ok) {
+                        throw new Error(`Storage service returned HTTP ${proxyRes.status}.`);
+                    }
                 }
             }
         } catch (err) {
             console.error("Storage service error:", err);
+            if (err instanceof Error && err.message !== "Unable to communicate with the storage service.") {
+                throw err;
+            }
         }
 
         throw new Error("Unable to communicate with the storage service.");
     }
 
-    async function uploadPayloadToDrive(file: File, uploadUrl: string, onProgress: (pct: number) => void): Promise<any> {
+    async function uploadPayloadToDrive(file: File, uploadUrl: string, uploadCredential: string | undefined, onProgress: (pct: number) => void): Promise<any> {
         // Chunk size: 4MB (must be multiple of 256 KiB; 16 * 256KB = 4194304 bytes)
         // Faster throughput with fewer round trips, staying well within serverless payload limits
         const CHUNK_SIZE = 4 * 1024 * 1024;
@@ -986,6 +994,7 @@ export default function Home() {
                 xhr.open("PUT", "/api/drive", true);
                 xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
                 xhr.setRequestHeader("x-upload-url", uploadUrl);
+                if (uploadCredential) xhr.setRequestHeader("x-upload-credential", uploadCredential);
                 xhr.setRequestHeader("Content-Range", `bytes 0-${totalSize - 1}/${totalSize}`);
 
                 xhr.upload.onprogress = (e) => {
@@ -1002,7 +1011,9 @@ export default function Home() {
                             resolve({ raw: xhr.responseText });
                         }
                     } else {
-                        reject(new Error(`Upload failed (${xhr.status}): ${xhr.statusText || 'Server error'}`));
+                        let detail = xhr.responseText;
+                        try { detail = JSON.parse(xhr.responseText)?.error || detail; } catch {}
+                        reject(new Error(`Upload failed (${xhr.status}): ${detail || xhr.statusText || 'Server error'}`));
                     }
                 };
                 xhr.onerror = () => reject(new Error("Network connection error during upload."));
@@ -1024,6 +1035,7 @@ export default function Home() {
                 xhr.open("PUT", "/api/drive", true);
                 xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
                 xhr.setRequestHeader("x-upload-url", uploadUrl);
+                if (uploadCredential) xhr.setRequestHeader("x-upload-credential", uploadCredential);
                 xhr.setRequestHeader("Content-Range", `bytes ${start}-${end - 1}/${totalSize}`);
 
                 xhr.upload.onprogress = (e) => {
@@ -1045,7 +1057,9 @@ export default function Home() {
                             resolve(null);
                         }
                     } else {
-                        reject(new Error(`Chunk upload failed (${xhr.status}): ${xhr.statusText || 'Server error'}`));
+                        let detail = xhr.responseText;
+                        try { detail = JSON.parse(xhr.responseText)?.error || detail; } catch {}
+                        reject(new Error(`Chunk upload failed (${xhr.status}): ${detail || xhr.statusText || 'Server error'}`));
                     }
                 };
                 xhr.onerror = () => reject(new Error("Network connection error during chunk upload."));
@@ -1087,10 +1101,13 @@ export default function Home() {
                 if (!initData || !initData.success || !initData.uploadUrl) {
                     throw new Error(initData?.error || "Failed to initialize upload session.");
                 }
+                if (!initData.uploadCredential) {
+                    throw new Error("Storage service did not provide an upload credential. Update the Google Apps Script response to include accessToken.");
+                }
 
                 const uploadUrl = initData.uploadUrl;
 
-                const uploadResult: any = await uploadPayloadToDrive(uploadFile, uploadUrl, (pct) => {
+                const uploadResult: any = await uploadPayloadToDrive(uploadFile, uploadUrl, initData.uploadCredential, (pct) => {
                     setUploadProgress(5 + (pct * 0.85));
                 });
 
@@ -1352,7 +1369,7 @@ export default function Home() {
         }))
     }));
 
-    const CATEGORIES = ["Course Materials", "Hand Notes", "Previous Year Question Solve"];
+    const CATEGORIES = ["Course Materials", "Hand Notes", "Previous Year Question Solve", "Assignments"];
 
     const recentFilesList = useMemo(() => {
         return recentFileIds.map(id => files.find(f => f.id === id)).filter(Boolean);
