@@ -124,6 +124,23 @@ function writeLocalCache(courseId: string, data: CachedAiBundle) {
 }
 
 /**
+ * Remove any locally cached AI content for a course (e.g. when a new PDF version is uploaded).
+ */
+export function clearCachedAiContent(courseId: string | number): void {
+    if (!courseId) return;
+    try {
+        const cache = readLocalCache();
+        const key = String(courseId);
+        if (key in cache) {
+            delete cache[key];
+            fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2), "utf-8");
+        }
+    } catch (e) {
+        console.warn("Local AI cache clear warning (non-fatal):", e);
+    }
+}
+
+/**
  * Retrieve cached CheatSheet, Quiz & Flashcards for a course from Supabase DB (or local fallback).
  */
 export async function getCachedAiContent(courseId: string | number): Promise<CachedAiBundle> {

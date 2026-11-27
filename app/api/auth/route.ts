@@ -132,12 +132,22 @@ export async function POST(request: Request) {
         const cleanId = sanitizeString(id, 50).toUpperCase();
         const cleanPassword = typeof password === 'string' ? password : '';
 
-        // 👑 2. CHECK FOR ADMIN ACCESS WITH HARDENED 2FA & DEVICE BINDING
+        // 👑 2. CHECK FOR ADMIN ACCESS WITH HARDENED PASSWORD + 2FA & DEVICE BINDING
         if (ADMIN_SECRET && action === 'login') {
-            const isAdminId = timingSafeCompare(cleanId, 'ADMIN') || timingSafeCompare(cleanId, ADMIN_SECRET);
-            const isAdminPass = timingSafeCompare(cleanPassword, ADMIN_SECRET) || (!cleanPassword && timingSafeCompare(cleanId, ADMIN_SECRET));
+            const configuredAdminId = (process.env.ADMIN_ID || 'ADMIN').trim().toUpperCase();
+            const isAdminId =
+                timingSafeCompare(cleanId, configuredAdminId) ||
+                timingSafeCompare(cleanId, ADMIN_SECRET) ||
+                timingSafeCompare(cleanId, ADMIN_SECRET.toUpperCase());
 
-            if (isAdminId && isAdminPass) {
+            if (isAdminId) {
+                if (!cleanPassword || !timingSafeCompare(cleanPassword, ADMIN_SECRET)) {
+                    return NextResponse.json(
+                        { success: false, error: "Invalid admin password." },
+                        { status: 401 }
+                    );
+                }
+
                 // Check if this device is already trusted / bound
                 const isDeviceTrusted = await isAdminDeviceTrusted(request);
 

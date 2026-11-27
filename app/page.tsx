@@ -11,7 +11,7 @@ import {
     Download, ArrowLeft, BarChart2, Users, Activity, Eye, Clock, RefreshCw,
     LogIn, Github,
     Star, Share2, Calculator, BookOpen, Check, ShieldCheck,
-    Layers
+    Layers, Pencil
 } from 'lucide-react';
 
 import ReactMarkdown from 'react-markdown';
@@ -251,6 +251,7 @@ export default function Home() {
 
     // 🛡️ Super Admin Protection States
     const [allowFileDeletion, setAllowFileDeletion] = useState(false);
+    const [allowFileEditing, setAllowFileEditing] = useState(false);
 
     // Auth & Admin States
     const [currentUser, setCurrentUser] = useState<{ id: string, name: string, role?: string, traffic_count?: number, login_count?: number } | null>(null);
@@ -299,6 +300,17 @@ export default function Home() {
     const [driveLink, setDriveLink] = useState("");
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
+
+    // ✏️ Admin Edit / Replace File States
+    const [editingFile, setEditingFile] = useState<any>(null);
+    const [editTitle, setEditTitle] = useState("");
+    const [editFolderCode, setEditFolderCode] = useState("");
+    const [editCategory, setEditCategory] = useState("Course Materials");
+    const [editReplaceMode, setEditReplaceMode] = useState<"none" | "file" | "link">("none");
+    const [editUploadFile, setEditUploadFile] = useState<File | null>(null);
+    const [editDriveLink, setEditDriveLink] = useState("");
+    const [isEditingSubmit, setIsEditingSubmit] = useState(false);
+    const [editUploadProgress, setEditUploadProgress] = useState(0);
 
     // 🔖 Bookmarks & Recently Viewed States
     const [bookmarks, setBookmarks] = useState<string[]>([]);
@@ -560,6 +572,10 @@ export default function Home() {
             if (savedDeleteToggle !== null) {
                 setAllowFileDeletion(savedDeleteToggle === 'true');
             }
+            const savedEditToggle = localStorage.getItem('statnotes_allow_file_editing');
+            if (savedEditToggle !== null) {
+                setAllowFileEditing(savedEditToggle === 'true');
+            }
         } catch {}
         attemptAutoLogin();
     }, []);
@@ -573,6 +589,16 @@ export default function Home() {
             const next = !prev;
             try {
                 localStorage.setItem('statnotes_allow_file_deletion', String(next));
+            } catch {}
+            return next;
+        });
+    };
+
+    const handleToggleFileEditing = () => {
+        setAllowFileEditing(prev => {
+            const next = !prev;
+            try {
+                localStorage.setItem('statnotes_allow_file_editing', String(next));
             } catch {}
             return next;
         });
@@ -801,6 +827,10 @@ export default function Home() {
                 if (!authForm.id.trim()) {
                     setIsAuthLoading(false);
                     return alert("Student ID is required.");
+                }
+                if (!authForm.password.trim()) {
+                    setIsAuthLoading(false);
+                    return alert("Password is required.");
                 }
                 body.id = authForm.id.trim();
                 body.action = authMode;
@@ -1101,9 +1131,6 @@ export default function Home() {
                 if (!initData || !initData.success || !initData.uploadUrl) {
                     throw new Error(initData?.error || "Failed to initialize upload session.");
                 }
-                if (!initData.uploadCredential) {
-                    throw new Error("Storage service did not provide an upload credential. Update the Google Apps Script response to include accessToken.");
-                }
 
                 const uploadUrl = initData.uploadUrl;
 
@@ -1275,6 +1302,182 @@ export default function Home() {
         } catch (err) {
             console.error("Delete error:", err);
             alert("Failed to delete file. Check your connection.");
+        }
+    }
+
+    const openEditFileModal = (file: any) => {
+        if (currentUser?.role !== 'admin') return;
+        if (!allowFileEditing) {
+            return alert("EDIT LOCK ACTIVE: Edit mode is currently disabled. Please turn ON 'Edit Mode' in the Admin panel to edit or replace files.");
+        }
+        setEditingFile(file);
+        setEditTitle(file.title || "");
+        setEditFolderCode((file.course_code || "").trim());
+        setEditCategory((file.category || "Course Materials").trim());
+        setEditReplaceMode("none");
+        setEditUploadFile(null);
+        setEditDriveLink("");
+        setEditUploadProgress(0);
+    };
+
+    async function handleEditFile() {
+        if (currentUser?.role !== 'admin' || !editingFile) return;
+        if (!editTitle.trim() || !editFolderCode) {
+            return alert("Title and target directory are required.");
+        }
+
+        const selectedFolder = folders.find(
+            f => (f.code || '').trim().toLowerCase() === editFolderCode.trim().toLowerCase()
+        );
+        const finalYear = selectedFolder?.year || editingFile.year || "Year 1";
+        const finalSemester = selectedFolder?.semester || editingFile.semester || "Semester 1";
+
+        let newPdfUrl = "";
+        let newlyUploadedFileId: string | null = null;
+
+        setIsEditingSubmit(true);
+        setEditUploadProgress(0);
+
+        try {
+            if (editReplaceMode === "file") {
+                if (!editUploadFile) {
+                    setIsEditingSubmit(false);
+                    return alert("Select a replacement file to upload.");
+                }
+
+                setEditUploadProgress(5);
+
+                const initData = await callDriveService({
+                    action: "get_upload_url",
+                    filename: editUploadFile.name,
+                    mimeType: editUploadFile.type
+                });
+                if (!initData || !initData.success || !initData.uploadUrl) {
+                    throw new Error(initData?.error || "Failed to initialize upload session.");
+                }
+
+                const uploadResult: any = await uploadPayloadToDrive(
+                    editUploadFile,
+                    initData.uploadUrl,
+                    initData.uploadCredential,
+                    (pct) => setEditUploadProgress(5 + (pct * 0.85))
+                );
+
+                setEditUploadProgress(92);
+
+                const uploadedFileId = uploadResult?.id;
+                newlyUploadedFileId = uploadedFileId || null;
+
+                try {
+                    const finalizeData = await callDriveService({
+                        action: "make_public",
+                        filename: editUploadFile.name,
+                        fileId: uploadedFileId
+                    });
+
+                    if (finalizeData?.fileId) {
+                        newPdfUrl = "https://drive.google.com/file/d/" + finalizeData.fileId + "/preview";
+                        newlyUploadedFileId = finalizeData.fileId;
+                    } else if (finalizeData?.url) {
+                        newPdfUrl = finalizeData.url;
+                    }
+                } catch (finErr) {
+                    console.warn("Make public verification warning:", finErr);
+                }
+
+                if (!newPdfUrl && uploadedFileId) {
+                    newPdfUrl = "https://drive.google.com/file/d/" + uploadedFileId + "/preview";
+                }
+
+                if (!newPdfUrl) {
+                    throw new Error("Replacement file uploaded, but could not determine Google Drive view link.");
+                }
+            } else if (editReplaceMode === "link") {
+                if (!editDriveLink.trim()) {
+                    setIsEditingSubmit(false);
+                    return alert("Enter a replacement link.");
+                }
+                let cleanLink = editDriveLink.trim();
+                if (cleanLink.includes("drive.google.com") && !cleanLink.includes("/preview")) {
+                    cleanLink = cleanLink.replace(/\/view.*|\/edit.*/, '/preview');
+                }
+                newPdfUrl = cleanLink;
+            }
+
+            setEditUploadProgress(96);
+
+            const payload: Record<string, any> = {
+                id: editingFile.id,
+                title: editTitle.trim(),
+                course_code: editFolderCode,
+                category: editCategory,
+                year: finalYear,
+                semester: finalSemester
+            };
+
+            if (newPdfUrl) {
+                payload.pdf_url = newPdfUrl;
+                payload.replaceDriveFile = true;
+            }
+
+            const res = await fetch('/api/courses', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data?.error || "Failed to update file.");
+            }
+
+            const updatedId = editingFile.id;
+            const updatedCourse = data.course;
+            setEditingFile(null);
+            setEditUploadFile(null);
+            setEditDriveLink("");
+            setEditReplaceMode("none");
+            fetchData();
+
+            if (selectedFile?.id === updatedId && updatedCourse) {
+                setSelectedFile({
+                    ...updatedCourse,
+                    course_code: (updatedCourse.course_code || '').trim(),
+                    category: (updatedCourse.category || '').trim()
+                });
+                if (data.pdfReplaced) {
+                    setIframeLoading(true);
+                }
+            }
+
+            if (data.warning) {
+                setAiNotice(`⚠️ ${data.warning}`);
+            } else if (data.pdfReplaced) {
+                setAiNotice(
+                    data.oldDriveFileDeleted
+                        ? `✅ File & Google Drive version replaced for "${updatedCourse?.title || editTitle}".`
+                        : `✅ File updated for "${updatedCourse?.title || editTitle}".`
+                );
+            } else {
+                setAiNotice(`✅ Updated "${updatedCourse?.title || editTitle}".`);
+            }
+            setTimeout(() => setAiNotice(null), 5000);
+        } catch (error: any) {
+            if (newlyUploadedFileId) {
+                console.warn("Edit exception. Cleaning up newly uploaded Google Drive file:", newlyUploadedFileId);
+                try {
+                    await callDriveService({ action: "delete", fileId: newlyUploadedFileId });
+                } catch (cleanupErr) {
+                    console.error("Failed to clean up replacement file after error:", cleanupErr);
+                }
+            }
+            alert("Update Error: " + (error?.message || error));
+        } finally {
+            setEditUploadProgress(100);
+            setTimeout(() => {
+                setIsEditingSubmit(false);
+                setEditUploadProgress(0);
+            }, 300);
         }
     }
 
@@ -1601,6 +1804,15 @@ export default function Home() {
                                                                                                             </span>
                                                                                                         )}
                                                                                                     </button>
+                                                                                                    {currentUser?.role === 'admin' && allowFileEditing && (
+                                                                                                        <button
+                                                                                                            onClick={(e) => { e.stopPropagation(); openEditFileModal(file); }}
+                                                                                                            title="Edit / Replace file"
+                                                                                                            className={`absolute ${allowFileDeletion ? 'right-6' : 'right-1'} top-1.5 p-1 text-cyan-300 opacity-0 group-hover:opacity-100 hover:bg-cyan-500/20 rounded transition-all btn-smooth`}
+                                                                                                        >
+                                                                                                            <Pencil size={10} />
+                                                                                                        </button>
+                                                                                                    )}
                                                                                                     {currentUser && allowFileDeletion && (currentUser.role === 'admin' || file.uploader === currentUser.name) && (
                                                                                                         <button onClick={() => handleDeleteFile(file)} title="Delete file" className="absolute right-1 top-1.5 p-1 text-red-400 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 rounded transition-all btn-smooth">
                                                                                                             <Trash2 size={10} />
@@ -1882,6 +2094,19 @@ export default function Home() {
                                             External
                                         </span>
                                     </a>
+
+                                    {currentUser?.role === 'admin' && allowFileEditing && (
+                                        <button
+                                            onClick={() => openEditFileModal(selectedFile)}
+                                            className="group relative inline-flex items-center border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-300 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(245,158,11,0.15)] active:scale-95"
+                                            title="Edit / Replace File"
+                                        >
+                                            <Pencil size={16} className="text-amber-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                            <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
+                                                Edit
+                                            </span>
+                                        </button>
+                                    )}
                                 </div>
 
                                 {/* Mobile Actions */}
@@ -2037,6 +2262,19 @@ export default function Home() {
                                                             <span>External Link</span>
                                                         </a>
 
+                                                        {currentUser?.role === 'admin' && allowFileEditing && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    openEditFileModal(selectedFile);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                            >
+                                                                <Pencil size={14} className="text-amber-400" />
+                                                                <span>Edit / Replace File</span>
+                                                            </button>
+                                                        )}
+
                                                         <div className="h-[1px] bg-white/5 my-1"></div>
 
                                                         <button
@@ -2157,7 +2395,7 @@ export default function Home() {
                                 </AnimatePresence>
 
                                 <iframe
-                                    key={selectedFile.id}
+                                    key={`${selectedFile.id}-${selectedFile.pdf_url}`}
                                     src={getCleanPreviewUrl(selectedFile.pdf_url)}
                                     className="flex-1 w-full border-0"
                                     title="Preview"
@@ -2484,9 +2722,20 @@ export default function Home() {
                                                     </h3>
                                                     <p className="text-[11px] text-gray-400 mt-1 flex items-center gap-1 font-medium"><User size={12} /> {file.uploader || "Academic Roster"}</p>
                                                 </div>
-                                                {currentUser && allowFileDeletion && (currentUser.role === 'admin' || file.uploader === currentUser.name) && (
-                                                    <button onClick={(e) => { e.stopPropagation(); handleDeleteFile(file); }} title="Delete file" className="text-gray-500 hover:text-red-400 transition p-2 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 backdrop-blur-md rounded-lg btn-smooth"><Trash2 size={16} /></button>
-                                                )}
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    {currentUser?.role === 'admin' && allowFileEditing && (
+                                                        <button
+                                                            onClick={(e) => { e.stopPropagation(); openEditFileModal(file); }}
+                                                            title="Edit / Replace file"
+                                                            className="text-gray-400 hover:text-cyan-300 transition p-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-cyan-500/20 backdrop-blur-md rounded-lg btn-smooth"
+                                                        >
+                                                            <Pencil size={15} />
+                                                        </button>
+                                                    )}
+                                                    {currentUser && allowFileDeletion && (currentUser.role === 'admin' || file.uploader === currentUser.name) && (
+                                                        <button onClick={(e) => { e.stopPropagation(); handleDeleteFile(file); }} title="Delete file" className="text-gray-500 hover:text-red-400 transition p-2 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 backdrop-blur-md rounded-lg btn-smooth"><Trash2 size={16} /></button>
+                                                    )}
+                                                </div>
                                             </div>
                                             <div className="flex items-center gap-2 mt-auto z-10">
                                                 <span className="text-[10px] bg-white/10 text-gray-200 px-2.5 py-1 rounded-md border border-white/10 truncate max-w-[50%] font-medium">{file.course_code}</span>
@@ -2537,14 +2786,42 @@ export default function Home() {
 
                             {/* ✨ MINIMAL FOOTER LINK ✨ */}
                             <div className="mt-auto pt-6 pb-4 w-full flex justify-center items-center">
-                                <div className="flex flex-col items-center gap-2">
+                                <div className="flex flex-col items-center gap-5 w-full">
                                     {!currentUser && (
-                                        <button
-                                            onClick={() => openLoginModal('login')}
-                                            className="px-4 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 hover:border-cyan-300 text-cyan-300 hover:text-cyan-200 text-[10px] font-mono font-bold tracking-wide shadow-[0_0_16px_rgba(6,182,212,0.2)] hover:shadow-[0_0_22px_rgba(6,182,212,0.35)] transition-all active:scale-95"
-                                        >
-                                            Login to view the rest of the files
-                                        </button>
+                                        <div className="w-full max-w-2xl bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-cyan-500/[0.06] backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_16px_45px_rgba(0,0,0,0.45)] p-5 sm:p-6 relative overflow-hidden">
+                                            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
+                                            <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none" />
+                                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                                                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.2)] shrink-0">
+                                                        <Lock size={19} />
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <h3 className="text-sm sm:text-[15px] font-bold text-white tracking-tight">
+                                                                Unlock Full Academic Library
+                                                            </h3>
+                                                            {totalFileCount > files.length && (
+                                                                <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-[10px] font-semibold whitespace-nowrap">
+                                                                    +{Math.max(0, totalFileCount - files.length)} more files
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-xs text-gray-400 mt-1 leading-relaxed">
+                                                            Sign in with your Student ID to access all lecture notes, hand notes, assignments, and AI study tools.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={() => openLoginModal('login')}
+                                                    className="group shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold tracking-wide shadow-[0_6px_24px_rgba(6,182,212,0.3)] hover:shadow-[0_8px_28px_rgba(6,182,212,0.45)] transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                                                >
+                                                    <LogIn size={14} />
+                                                    <span>Sign In to Unlock</span>
+                                                    <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                                                </button>
+                                            </div>
+                                        </div>
                                     )}
                                     <a
                                         href="https://github.com/soaib3217-lab"
@@ -2735,6 +3012,24 @@ export default function Home() {
                                 </div>
 
                                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                    {/* ✏️ Super Admin Edit Mode Toggle Button */}
+                                    <button
+                                        type="button"
+                                        onClick={handleToggleFileEditing}
+                                        title={allowFileEditing ? "Edit Mode is ACTIVE. Click to lock editing." : "Edit Mode is LOCKED. Click to enable editing & replacing files."}
+                                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-mono font-bold transition-all border ${
+                                            allowFileEditing
+                                                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:bg-amber-500/30'
+                                                : 'bg-white/5 border-white/15 text-gray-300 hover:bg-white/10'
+                                        }`}
+                                    >
+                                        <Pencil size={13} className={allowFileEditing ? "text-amber-400" : "text-gray-400"} />
+                                        <span className="hidden sm:inline">Edit:</span>
+                                        <span className={allowFileEditing ? "text-amber-300 uppercase" : "text-gray-300 uppercase"}>
+                                            {allowFileEditing ? 'ON' : 'OFF'}
+                                        </span>
+                                    </button>
+
                                     {/* 🛡️ Super Admin File Deletion Toggle Button */}
                                     <button
                                         type="button"
@@ -2811,10 +3106,55 @@ export default function Home() {
                             </div>
 
                             {adminActiveTab === 'analytics' ? (
-                                <>
-                                    {/* Top Stats & Filters Section (Fixed, non-scrolling) */}
-                                    <div className="p-3 sm:p-5 border-b border-white/10 bg-white/[0.01] shrink-0 space-y-3">
-                                        {/* 🛡️ Super Admin Protection Control Banner */}
+                                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar smooth-scroll p-3 sm:p-5 space-y-4" style={{ overscrollBehavior: 'contain' }}>
+                                    {/* 🛡️ Super Admin Protection & Edit Controls */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                                        {/* Edit Mode Control Banner */}
+                                        <div className={`p-3 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                                            allowFileEditing
+                                                ? 'bg-amber-500/10 border-amber-500/30'
+                                                : 'bg-white/[0.03] border-white/10'
+                                        }`}>
+                                            <div className="flex items-center gap-2.5">
+                                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                                                    allowFileEditing
+                                                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                                        : 'bg-white/5 border-white/15 text-gray-400'
+                                                }`}>
+                                                    <Pencil size={15} />
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className="text-xs font-bold text-white tracking-wide">File Edit Mode</span>
+                                                        <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${
+                                                            allowFileEditing
+                                                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold'
+                                                                : 'bg-white/5 text-gray-400 border-white/15 font-medium'
+                                                        }`}>
+                                                            {allowFileEditing ? '● Enabled' : '● Locked'}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                                        {allowFileEditing
+                                                            ? 'Edit & replace icons are visible across files.'
+                                                            : 'Turn ON to show edit & Drive replace buttons.'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={handleToggleFileEditing}
+                                                className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition-all shrink-0 border flex items-center justify-center gap-1.5 ${
+                                                    allowFileEditing
+                                                        ? 'bg-amber-500 hover:bg-amber-400 text-black border-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                                                        : 'bg-white/10 hover:bg-white/15 text-gray-200 border-white/15'
+                                                }`}
+                                            >
+                                                {allowFileEditing ? 'Lock Edit' : 'Turn ON Edit'}
+                                            </button>
+                                        </div>
+
+                                        {/* File Deletion Control Banner */}
                                         <div className={`p-3 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                             allowFileDeletion
                                                 ? 'bg-red-500/10 border-red-500/30'
@@ -2829,20 +3169,20 @@ export default function Home() {
                                                     {allowFileDeletion ? <Trash2 size={15} /> : <ShieldCheck size={15} />}
                                                 </div>
                                                 <div>
-                                                    <div className="flex items-center gap-2">
+                                                    <div className="flex items-center gap-2 flex-wrap">
                                                         <span className="text-xs font-bold text-white tracking-wide">File Deletion System</span>
                                                         <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${
                                                             allowFileDeletion
                                                                 ? 'bg-red-500/20 text-red-300 border-red-500/40 font-bold'
                                                                 : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 font-medium'
                                                         }`}>
-                                                            {allowFileDeletion ? '● Enabled (Hover Delete Active)' : '● Disabled (Accidental Deletion Protected)'}
+                                                            {allowFileDeletion ? '● Enabled' : '● Protected'}
                                                         </span>
                                                     </div>
                                                     <p className="text-[10px] text-gray-400 font-mono mt-0.5">
                                                         {allowFileDeletion
-                                                            ? 'Hovering over files in the sidebar and grid shows the delete button. Click to lock.'
-                                                            : 'Delete icons are hidden on hover across the entire website. Turn ON to enable deleting files.'}
+                                                            ? 'Delete icons are active on hover. Click to lock.'
+                                                            : 'Delete icons hidden. Turn ON to enable deleting.'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -2858,6 +3198,7 @@ export default function Home() {
                                                 {allowFileDeletion ? 'Lock Delete' : 'Turn ON Delete'}
                                             </button>
                                         </div>
+                                    </div>
                                 {/* 4 Summary Cards + Device Analytics */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                                     <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
@@ -2947,10 +3288,9 @@ export default function Home() {
                                         ))}
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Scrollable Students Container (Fluid, touch-optimized, with sticky header) */}
-                            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar smooth-scroll p-2 sm:p-5" style={{ overscrollBehavior: 'contain' }}>
+                            {/* Students Container inside unified scrollable view */}
+                            <div>
                                 {(() => {
                                     const rawList = trafficData?.students || [];
                                     const query = trafficSearch.trim().toLowerCase();
@@ -3060,8 +3400,8 @@ export default function Home() {
                                                 ))}
                                             </div>
 
-                                            {/* 💻 DESKTOP & TABLET VIEW: Sleek Table with Solid Sticky Header for 120fps Smooth Scrolling */}
-                                            <div className="hidden sm:block border border-white/10 rounded-2xl overflow-hidden bg-white/[0.01]">
+                                            {/* 💻 DESKTOP & TABLET VIEW: Sleek Table with Solid Sticky Header */}
+                                            <div className="hidden sm:block border border-white/10 rounded-2xl overflow-x-auto bg-white/[0.01]">
                                                 <table className="w-full text-left border-collapse text-xs">
                                                     <thead className="sticky top-0 z-10 bg-[#0e0e16] border-b border-white/10 shadow-md">
                                                         <tr className="text-gray-400 font-mono uppercase text-[10px] tracking-wider">
@@ -3159,7 +3499,7 @@ export default function Home() {
                                     );
                                 })()}
                             </div>
-                        </>
+                        </div>
                     ) : (
                         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar smooth-scroll p-4 sm:p-6 space-y-6" style={{ overscrollBehavior: 'contain' }}>
                             {/* Grid with Single Add and Batch CSV Import */}
@@ -3382,6 +3722,94 @@ export default function Home() {
 
                                     <button onClick={handleAddFile} disabled={isUploading} className="w-full bg-white/10 hover:bg-white/20 border border-white/10 py-3 rounded-lg text-white text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
                                         {isUploading ? `UPLOADING [${Math.round(uploadProgress)}%]` : "Execute Injection"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* ✏️ ADMIN EDIT / REPLACE FILE MODAL ✏️ */}
+                {editingFile && currentUser?.role === 'admin' && (
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+                        <div className="relative group w-full max-w-sm">
+                            <div className="relative bg-[#09090b]/80 backdrop-blur-2xl border border-amber-500/20 p-6 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent"></div>
+                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/20 rounded-br-sm"></div>
+                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/20 rounded-tl-sm"></div>
+
+                                <button onClick={() => !isEditingSubmit && setEditingFile(null)} disabled={isEditingSubmit} className="absolute top-4 right-4 text-gray-500 hover:text-white transition disabled:opacity-40"><X size={18} /></button>
+
+                                <h3 className="text-lg font-black mb-5 text-white flex items-center gap-2 uppercase tracking-wide">
+                                    <Pencil size={18} className="text-amber-400/90" /> Edit / Replace File
+                                </h3>
+
+                                <div className="space-y-4">
+                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={editFolderCode} onChange={(e) => setEditFolderCode(e.target.value)}>
+                                        <option value="" className="bg-[#09090b]">Select Target Directory</option>
+                                        {folders.map(f => <option key={f.id} value={f.code} className="bg-[#09090b]">{f.code} ({f.year})</option>)}
+                                    </select>
+                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
+                                        {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#09090b]">{c}</option>)}
+                                    </select>
+                                    <input className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600" placeholder="FILE_DESIGNATION" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+
+                                    <div className="flex bg-black/40 p-1 rounded-lg border border-white/10">
+                                        <button type="button" onClick={() => setEditReplaceMode("none")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "none" ? "bg-white/15 text-white shadow-sm border border-white/5" : "text-gray-500 hover:text-gray-300"}`}>Keep File</button>
+                                        <button type="button" onClick={() => setEditReplaceMode("file")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "file" ? "bg-amber-500/20 text-amber-200 shadow-sm border border-amber-500/30" : "text-gray-500 hover:text-gray-300"}`}>Reupload</button>
+                                        <button type="button" onClick={() => setEditReplaceMode("link")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "link" ? "bg-cyan-500/20 text-cyan-200 shadow-sm border border-cyan-500/30" : "text-gray-500 hover:text-gray-300"}`}>New Link</button>
+                                    </div>
+
+                                    {editReplaceMode === "file" && (
+                                        <div className="flex flex-col gap-2">
+                                            <label className="flex items-center justify-center w-full p-4 border-2 border-dashed border-amber-500/25 rounded-xl cursor-pointer hover:border-amber-400/50 hover:bg-amber-500/5 transition-all group">
+                                                <div className="flex flex-col items-center gap-1.5 text-gray-400 group-hover:text-amber-200 transition-colors">
+                                                    <Upload size={22} className="group-hover:-translate-y-0.5 transition-transform" />
+                                                    <span className="text-[10px] font-bold tracking-widest uppercase font-mono">Select New Version</span>
+                                                </div>
+                                                <input
+                                                    key="edit-file-input"
+                                                    type="file"
+                                                    className="hidden"
+                                                    onChange={(e) => setEditUploadFile(e.target.files ? e.target.files[0] : null)}
+                                                />
+                                            </label>
+                                            {editUploadFile && (
+                                                <div className="text-[10px] font-mono text-center text-amber-200 bg-amber-500/10 py-1.5 px-3 rounded truncate border border-amber-500/20">
+                                                    NEW VERSION: {editUploadFile.name}
+                                                </div>
+                                            )}
+                                            <p className="text-[10px] font-mono text-gray-400 text-center">
+                                                The previous file on Google Drive will be trashed once replaced.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {editReplaceMode === "link" && (
+                                        <div className="flex flex-col gap-1.5">
+                                            <input
+                                                key="edit-link-input"
+                                                className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600"
+                                                placeholder="PASTE_NEW_DRIVE_URL"
+                                                value={editDriveLink}
+                                                onChange={(e) => setEditDriveLink(e.target.value)}
+                                            />
+                                            <p className="text-[10px] font-mono text-gray-400 text-center">
+                                                Previous Google Drive file will be trashed if replaced.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {isEditingSubmit && editReplaceMode === "file" && (
+                                        <div className="w-full bg-black/60 h-1.5 rounded-full overflow-hidden border border-white/10">
+                                            <div className="bg-amber-400/90 h-full transition-all duration-300 ease-out shadow-sm" style={{ width: `${editUploadProgress}%` }}></div>
+                                        </div>
+                                    )}
+
+                                    <button onClick={handleEditFile} disabled={isEditingSubmit} className="w-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 py-3 rounded-lg text-amber-100 text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                                        {isEditingSubmit
+                                            ? (editReplaceMode === "file" ? `UPLOADING [${Math.round(editUploadProgress)}%]` : "SAVING...")
+                                            : (editReplaceMode === "none" ? "Save Changes" : "Replace & Save")}
                                     </button>
                                 </div>
                             </div>
