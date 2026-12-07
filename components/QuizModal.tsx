@@ -95,7 +95,7 @@ export default function QuizModal({
     }, [isOpen, fileTitle, courseId]);
 
     const handleSelectOption = (qIndex: number, optionIdx: number) => {
-        if (selectedAnswers[qIndex] !== undefined) return; // already answered
+        if (selectedAnswers[qIndex] !== undefined) return;
         setSelectedAnswers(prev => ({ ...prev, [qIndex]: optionIdx }));
     };
 
@@ -111,44 +111,43 @@ export default function QuizModal({
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-sm">
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    initial={{ opacity: 0, scale: 0.96, y: 12 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                    className="w-full max-w-2xl bg-[#0b101e] border border-cyan-500/30 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_30px_rgba(6,182,212,0.12)] flex flex-col max-h-[90vh] overflow-hidden relative transform-gpu"
+                    exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="w-full max-w-2xl glass-modal border border-[#c59b27]/25 dark:border-white/10 rounded-3xl flex flex-col max-h-[90vh] overflow-hidden relative transform-gpu"
                 >
-                    {/* Top neon glow line */}
-                    <div className="h-1 bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-500 w-full shrink-0" />
-
+                    <div className="gold-hairline h-[1.5px] w-full shrink-0" />
                     {/* Header */}
-                    <div className="flex items-start sm:items-center justify-between p-3.5 sm:p-5 border-b border-white/10 bg-white/[0.02] gap-3 shrink-0">
-                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.2)] shrink-0 mt-0.5 sm:mt-0">
-                                <Sparkles size={18} className="sm:w-[22px] sm:h-[22px]" />
+                    <div className="flex items-start sm:items-center justify-between p-4 sm:p-5 border-b border-[#c59b27]/15 dark:border-white/10 bg-white/40 dark:bg-white/[0.02] gap-3 shrink-0">
+                        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/40 dark:border-transparent flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 shadow-sm">
+                                <Sparkles size={18} className="sm:w-[20px] sm:h-[20px]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-0.5">
+                                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
                                     {courseCode && (
-                                        <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-xs font-bold tracking-wide shrink-0">
+                                        <span className="px-2 py-0.5 rounded-md bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-mono text-[10px] sm:text-xs font-semibold tracking-wide shrink-0">
                                             {courseCode}
                                         </span>
                                     )}
                                     {isCached && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap shrink-0">
-                                            <Database size={10} className="shrink-0" /> Saved
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap shrink-0">
+                                            <Database size={10} className="text-emerald-600 dark:text-emerald-400 shrink-0" /> Saved
                                         </span>
                                     )}
                                     {pdfUrl && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap shrink-0">
-                                            <Sparkles size={10} className="shrink-0 text-cyan-400" /> PDF Grounded
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap shrink-0">
+                                            <Sparkles size={10} className="shrink-0" /> PDF Grounded
                                         </span>
                                     )}
                                 </div>
-                                <h3 className="text-sm sm:text-base md:text-lg font-bold text-white tracking-tight truncate">
+                                <h3 className="text-sm sm:text-base md:text-lg font-semibold text-zinc-950 dark:text-white tracking-tight truncate">
                                     AI Practice Quiz
                                 </h3>
-                                <p className="text-[11px] sm:text-xs text-neutral-400 truncate max-w-full font-sans">
+                                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-full font-sans">
                                     {fileTitle}
                                 </p>
                             </div>
@@ -157,14 +156,14 @@ export default function QuizModal({
                             <button
                                 onClick={() => fetchQuiz(true)}
                                 disabled={isLoading}
-                                className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-cyan-300 hover:bg-white/10 transition-colors text-xs font-mono"
+                                className="p-1.5 sm:p-2 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-white/10 transition-colors text-xs font-mono"
                                 title="Regenerate Quiz"
                             >
                                 <RotateCcw size={15} className={isLoading ? "animate-spin" : ""} />
                             </button>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 sm:p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg sm:rounded-xl transition-colors border border-white/5"
+                                className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded-xl transition-colors border border-zinc-200 dark:border-white/10"
                             >
                                 <X size={16} />
                             </button>
@@ -175,27 +174,27 @@ export default function QuizModal({
                     <div className="p-5 sm:p-6 overflow-y-auto custom-scrollbar flex-1 overscroll-contain [scroll-behavior:auto!important] [transform:translateZ(0)] [will-change:scroll-position] [contain:content]">
                         {isLoading && (
                             <div className="py-16 flex flex-col items-center justify-center text-center space-y-4">
-                                <div className="relative w-16 h-16 flex items-center justify-center">
-                                    <div className="absolute inset-0 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
-                                    <HelpCircle size={24} className="text-cyan-400 animate-pulse" />
+                                <div className="relative w-14 h-14 flex items-center justify-center">
+                                    <div className="absolute inset-0 rounded-full border-2 border-zinc-200 dark:border-white/15 border-t-zinc-950 dark:border-t-white animate-spin" />
+                                    <HelpCircle size={20} className="text-zinc-950 dark:text-white" />
                                 </div>
-                                <h4 className="text-lg font-bold text-white">Loading Practice Quiz...</h4>
-                                <p className="text-xs text-gray-400 max-w-xs font-mono">
-                                    Formulating conceptual questions & mathematical derivations for this note.
+                                <h4 className="text-base font-semibold text-zinc-950 dark:text-white">Loading Practice Quiz...</h4>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs font-mono">
+                                    Formulating conceptual questions &amp; mathematical derivations for this note.
                                 </p>
                             </div>
                         )}
 
                         {!isLoading && errorMessage && (
                             <div className="py-16 flex flex-col items-center justify-center text-center space-y-4">
-                                <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                                <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
                                     <AlertCircle size={28} />
                                 </div>
-                                <h4 className="text-base font-bold text-white">Quiz Loading Error</h4>
-                                <p className="text-xs text-gray-400 max-w-md">{errorMessage}</p>
+                                <h4 className="text-base font-semibold text-zinc-950 dark:text-white">Quiz Loading Error</h4>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md">{errorMessage}</p>
                                 <button
                                     onClick={() => fetchQuiz(false)}
-                                    className="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-mono flex items-center gap-2 hover:bg-cyan-500/30 transition-all"
+                                    className="px-4 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-mono flex items-center gap-2 hover:opacity-90 transition-all"
                                 >
                                     <RotateCcw size={14} /> Try Again
                                 </button>
@@ -204,36 +203,36 @@ export default function QuizModal({
 
                         {!isLoading && !errorMessage && isFinished && (
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
+                                initial={{ opacity: 0, scale: 0.96 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 className="py-10 flex flex-col items-center justify-center text-center space-y-5"
                             >
-                                <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-cyan-500/20 via-emerald-500/15 to-transparent border border-cyan-500/40 flex items-center justify-center text-cyan-300 shadow-[0_0_30px_rgba(6,182,212,0.3)]">
-                                    <Trophy size={36} className="text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />
+                                <div className="w-20 h-20 rounded-3xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shadow-lg">
+                                    <Trophy size={34} />
                                 </div>
 
                                 <div>
-                                    <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Quiz Completed</span>
-                                    <h3 className="text-3xl font-black text-white mt-1">
-                                        Your Score: <span className={correctCount >= 3 ? "text-emerald-400" : "text-amber-400"}>{correctCount}</span> / {totalQuestions}
+                                    <span className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Quiz Completed</span>
+                                    <h3 className="text-3xl font-bold text-zinc-950 dark:text-white mt-1">
+                                        Your Score: <span className={correctCount >= 3 ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-950 dark:text-white"}>{correctCount}</span> / {totalQuestions}
                                     </h3>
-                                    <p className="text-xs text-gray-400 mt-2 font-mono">
-                                        {correctCount === 5 ? "🌟 Outstanding Mastery! Complete comprehension achieved." :
-                                         correctCount >= 3 ? "🎯 Solid comprehension! Review the explanations below." :
-                                         "📚 Keep studying! Review the formulas in the Exam Cheat Sheet."}
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 font-mono">
+                                        {correctCount === 5 ? "Outstanding mastery! Complete comprehension achieved." :
+                                         correctCount >= 3 ? "Solid comprehension! Review the explanations below." :
+                                         "Keep studying! Review the formulas in the Exam Cheat Sheet."}
                                     </p>
                                 </div>
 
                                 <div className="flex items-center gap-3 pt-4">
                                     <button
                                         onClick={() => fetchQuiz(false)}
-                                        className="px-5 py-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-mono uppercase tracking-wider hover:bg-cyan-500/30 transition-all flex items-center gap-2 font-bold"
+                                        className="px-5 py-2.5 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-mono uppercase tracking-wider hover:opacity-90 transition-all flex items-center gap-2 font-semibold"
                                     >
                                         <RotateCcw size={14} /> Retake Quiz
                                     </button>
                                     <button
                                         onClick={() => setIsFinished(false)}
-                                        className="px-5 py-2.5 rounded-xl bg-white/10 text-white border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-white/20 transition-all"
+                                        className="px-5 py-2.5 rounded-xl bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white border border-zinc-200 dark:border-white/15 text-xs font-mono uppercase tracking-wider hover:bg-zinc-200 dark:hover:bg-white/15 transition-all"
                                     >
                                         Review Answers
                                     </button>
@@ -245,7 +244,7 @@ export default function QuizModal({
                             <div className="space-y-6">
                                 {/* Question Progress & Dots */}
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                                    <span className="text-xs font-mono text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                         Question {currentIndex + 1} of {totalQuestions} • {answeredCount}/{totalQuestions} Answered
                                     </span>
                                     <div className="flex items-center gap-1.5">
@@ -255,12 +254,12 @@ export default function QuizModal({
                                                 onClick={() => setCurrentIndex(idx)}
                                                 className={`w-2.5 h-2.5 rounded-full transition-all ${
                                                     idx === currentIndex
-                                                        ? 'bg-cyan-400 scale-125 shadow-[0_0_8px_rgba(6,182,212,0.8)]'
+                                                        ? 'bg-zinc-950 dark:bg-white scale-125'
                                                         : selectedAnswers[idx] !== undefined
                                                             ? selectedAnswers[idx] === questions[idx].correctIndex
-                                                                ? 'bg-emerald-400'
-                                                                : 'bg-rose-400'
-                                                            : 'bg-white/20'
+                                                                ? 'bg-emerald-500'
+                                                                : 'bg-rose-500'
+                                                            : 'bg-zinc-300 dark:bg-white/20'
                                                 }`}
                                             />
                                         ))}
@@ -268,8 +267,8 @@ export default function QuizModal({
                                 </div>
 
                                 {/* Question Title with KaTeX */}
-                                <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 shadow-sm">
-                                    <div className="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                                <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10">
+                                    <div className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-white leading-relaxed">
                                         <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                                             {currentQ.question}
                                         </ReactMarkdown>
@@ -283,14 +282,14 @@ export default function QuizModal({
                                         const isAnswered = selectedAnswers[currentIndex] !== undefined;
                                         const isCorrect = optIdx === currentQ.correctIndex;
 
-                                        let style = "bg-white/[0.03] border-white/10 hover:bg-white/[0.07] text-gray-200 hover:border-cyan-500/40";
+                                        let style = "bg-white dark:bg-white/[0.03] border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.07] text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-white/30";
                                         if (isAnswered) {
                                             if (isCorrect) {
-                                                style = "bg-emerald-500/20 border-emerald-500/50 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.2)]";
+                                                style = "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 dark:border-emerald-500/50 text-emerald-900 dark:text-emerald-200";
                                             } else if (isSelected) {
-                                                style = "bg-rose-500/20 border-rose-500/50 text-rose-200 shadow-[0_0_15px_rgba(244,63,94,0.2)]";
+                                                style = "bg-rose-50 dark:bg-rose-500/15 border-rose-500 dark:border-rose-500/50 text-rose-900 dark:text-rose-200";
                                             } else {
-                                                style = "bg-white/[0.02] border-white/5 text-gray-500 opacity-60";
+                                                style = "bg-zinc-50 dark:bg-white/[0.02] border-zinc-200/70 dark:border-white/5 text-zinc-400 dark:text-zinc-500 opacity-60";
                                             }
                                         }
 
@@ -306,8 +305,8 @@ export default function QuizModal({
                                                         {option}
                                                     </ReactMarkdown>
                                                 </div>
-                                                {isAnswered && isCorrect && <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />}
-                                                {isAnswered && isSelected && !isCorrect && <AlertCircle size={16} className="text-rose-400 shrink-0" />}
+                                                {isAnswered && isCorrect && <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />}
+                                                {isAnswered && isSelected && !isCorrect && <AlertCircle size={16} className="text-rose-600 dark:text-rose-400 shrink-0" />}
                                             </button>
                                         );
                                     })}
@@ -318,12 +317,12 @@ export default function QuizModal({
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        className="p-4 rounded-xl bg-white/[0.03] border border-cyan-500/20 text-xs space-y-1.5"
+                                        className="p-4 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 text-xs space-y-1.5"
                                     >
-                                        <div className="font-mono uppercase font-bold text-[10px] text-cyan-300 flex items-center gap-1.5">
+                                        <div className="font-mono uppercase font-bold text-[10px] text-zinc-950 dark:text-white flex items-center gap-1.5">
                                             <HelpCircle size={12} /> Solution Explanation:
                                         </div>
-                                        <div className="text-gray-300 leading-relaxed font-sans">
+                                        <div className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans">
                                             <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                                                 {currentQ.explanation}
                                             </ReactMarkdown>
@@ -336,7 +335,7 @@ export default function QuizModal({
                                     <button
                                         disabled={currentIndex === 0}
                                         onClick={() => setCurrentIndex(prev => prev - 1)}
-                                        className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-gray-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                                        className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
                                     >
                                         Previous
                                     </button>
@@ -344,14 +343,14 @@ export default function QuizModal({
                                     {currentIndex < totalQuestions - 1 ? (
                                         <button
                                             onClick={() => setCurrentIndex(prev => prev + 1)}
-                                            className="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-200 text-xs font-mono hover:bg-cyan-500/30 transition-all flex items-center gap-1"
+                                            className="px-4 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-mono hover:opacity-90 transition-all flex items-center gap-1 font-semibold"
                                         >
                                             Next <ChevronRight size={14} />
                                         </button>
                                     ) : (
                                         <button
                                             onClick={() => setIsFinished(true)}
-                                            className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-white font-bold text-xs font-mono uppercase tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.3)] hover:scale-105 transition-all"
+                                            className="px-5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold text-xs font-mono uppercase tracking-wider hover:opacity-90 transition-all"
                                         >
                                             View Final Results
                                         </button>

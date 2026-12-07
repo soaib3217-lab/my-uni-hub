@@ -1,15 +1,51 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #060913;
-  --foreground: #f8fafc;
+  --bg-canvas: #efeae0;
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-subtle: rgba(244, 240, 230, 0.75);
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --border-subtle: rgba(184, 134, 11, 0.24);
+  --border-strong: rgba(184, 134, 11, 0.48);
+  --gold-accent: #b8860b;
+  --gold-light: #e5be5c;
+  --gold-deep: #8a6518;
+  --accent-solid: #09090b;
+  --accent-foreground: #ffffff;
+  --scrollbar-track: rgba(184, 134, 11, 0.08);
+  --scrollbar-thumb: rgba(138, 101, 24, 0.32);
+  --scrollbar-thumb-hover: rgba(138, 101, 24, 0.55);
+  --card-hover-shadow: 0 20px 42px -12px rgba(184, 134, 11, 0.28), 0 6px 16px -6px rgba(0, 0, 0, 0.08);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.dark {
+  --bg-canvas: #050505;
+  --bg-surface: #0d0d0f;
+  --bg-surface-subtle: #141417;
+  --bg-elevated: #16161a;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent-solid: #ffffff;
+  --accent-foreground: #09090b;
+  --scrollbar-track: rgba(255, 255, 255, 0.04);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.45);
+  --card-hover-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -22,20 +58,24 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  selection-background-color: rgba(6, 182, 212, 0.3);
-  selection-color: #ffffff;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* 🧈 Butter-Smooth Custom Scrollbars & Scrolling Physics */
+::selection {
+  background: var(--accent-solid);
+  color: var(--accent-foreground);
+}
+
+/* Smooth Custom Scrollbars */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding: 0.5rem;
   overscroll-behavior-y: contain;
   will-change: scroll-position;
@@ -45,18 +85,16 @@ body {
   height: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--scrollbar-track);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.2s ease;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(6, 182, 212, 0.65);
-  border-color: rgba(6, 182, 212, 0.8);
+  background: var(--scrollbar-thumb-hover);
 }
 
 .smooth-scroll {
@@ -66,7 +104,7 @@ body {
   will-change: scroll-position;
 }
 
-/* 🌀 Hardware-Accelerated Continuous Spin Animations */
+/* Continuous Spin Animations (kept active even if OS animation effects are off) */
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -100,36 +138,13 @@ body {
   will-change: transform;
 }
 
-/* ⏱️ Staggered Animation Delays */
-.animation-delay-100 {
-  animation-delay: 100ms !important;
-}
-.animation-delay-200 {
-  animation-delay: 200ms !important;
-}
-.animation-delay-300 {
-  animation-delay: 300ms !important;
-}
-.animation-delay-500 {
-  animation-delay: 500ms !important;
-}
-.animation-delay-1000 {
-  animation-delay: 1000ms !important;
-}
-.animation-delay-2000 {
-  animation-delay: 2000ms !important;
-}
-.animation-delay-4000 {
-  animation-delay: 4000ms !important;
-}
-
-/* 🧈 Smooth Interactive Micro-animations */
+/* Smooth Interactive Micro-animations */
 .card-smooth {
-  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring), border-color 0.2s ease;
+  transition: transform 0.26s var(--ease-spring), box-shadow 0.26s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
 }
 .card-smooth:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.22);
+  transform: translateY(-3px);
+  box-shadow: var(--card-hover-shadow);
 }
 
 .btn-smooth {
@@ -139,45 +154,7 @@ body {
   transform: translateY(-1px);
 }
 .btn-smooth:active {
-  transform: scale(0.96);
-}
-
-/* 🌀 Circular Floating Background Gradient Animation */
-@keyframes blob-float {
-  0% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(35px, -45px) scale(1.08);
-  }
-  66% {
-    transform: translate(-30px, 35px) scale(0.94);
-  }
-  100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-}
-
-.animate-blob {
-  animation: blob-float 10s ease-in-out infinite alternate !important;
-  will-change: transform;
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s !important;
-}
-
-.animation-delay-4000 {
-  animation-delay: 4s !important;
-}
-
-@keyframes pulse-subtle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 3s var(--ease-spring) infinite;
+  transform: scale(0.97);
 }
 
 @keyframes shimmer {
@@ -186,5 +163,65 @@ body {
 }
 
 .animate-shimmer {
-  animation: shimmer 2s infinite;
+  animation: shimmer 2s infinite !important;
+}
+
+/* Luxury Frosted Glass Surfaces & Champagne Gold Hairline (Light Mode) */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(22px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+.dark .glass-surface {
+  background: rgba(13, 13, 15, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(10px) saturate(145%);
+  box-shadow: 0 10px 28px -10px rgba(138, 101, 24, 0.18), 0 2px 6px -1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.dark .glass-card {
+  background: rgba(20, 20, 24, 0.76);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.card-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 330px;
+  contain: layout style paint;
+}
+
+.glass-modal {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: 0 28px 70px -18px rgba(138, 101, 24, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.dark .glass-modal {
+  background: rgba(13, 13, 15, 0.92);
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.gold-hairline {
+  background: linear-gradient(90deg, transparent 0%, rgba(184, 134, 11, 0.35) 22%, #d4a843 50%, rgba(184, 134, 11, 0.35) 78%, transparent 100%);
+}
+.dark .gold-hairline {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 25%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.22) 75%, transparent 100%);
+}
+
+/* Smooth GPU-Composited Light <-> Dark Theme Crossfade (works even if OS animation effects are off) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms !important;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.theme-transitioning,
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, opacity !important;
+  transition-duration: 420ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }

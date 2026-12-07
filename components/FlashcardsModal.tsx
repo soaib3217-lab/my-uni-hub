@@ -12,9 +12,7 @@ function formatKeyFormula(formula?: string): string {
     if (!formula) return '';
     const trimmed = formula.trim();
     if (!trimmed) return '';
-    // If formula already contains KaTeX math delimiters ($ or $$), return as is
     if (trimmed.includes('$')) return trimmed;
-    // Otherwise wrap in display math $$...$$ so LaTeX commands like \lambda, \sum, \frac render properly
     return `$$${trimmed}$$`;
 }
 
@@ -106,7 +104,7 @@ export default function FlashcardsModal({
         if (currentIndex < cards.length - 1) {
             setCurrentIndex(prev => prev + 1);
         } else {
-            setCurrentIndex(0); // Loop back
+            setCurrentIndex(0);
         }
     };
 
@@ -145,34 +143,36 @@ export default function FlashcardsModal({
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 dark:bg-black/80 backdrop-blur-md">
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="relative w-full max-w-2xl bg-neutral-900 border border-cyan-500/30 rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative w-full max-w-2xl glass-modal border border-[#c59b27]/25 dark:border-white/10 rounded-3xl flex flex-col max-h-[92vh] overflow-hidden"
                 >
+                    <div className="gold-hairline h-[1.5px] w-full shrink-0" />
                     {/* Header */}
-                    <div className="flex items-start sm:items-center justify-between p-3.5 sm:px-5 sm:py-4 border-b border-white/10 bg-white/[0.02] gap-3 shrink-0">
+                    <div className="flex items-start sm:items-center justify-between p-4 sm:px-5 sm:py-4 border-b border-[#c59b27]/15 dark:border-white/10 bg-white/40 dark:bg-white/[0.02] gap-3 shrink-0">
                         <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shrink-0 mt-0.5 sm:mt-0">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/40 dark:border-transparent flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 shadow-sm">
                                 <Layers size={18} className="sm:w-5 sm:h-5" />
                             </div>
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-0.5">
-                                    <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 whitespace-nowrap">
+                                    <span className="text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 whitespace-nowrap">
                                         Active Recall
                                     </span>
                                     {pdfUrl && (
-                                        <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                                        <span className="text-[10px] font-mono font-medium tracking-wider uppercase px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-white/10 whitespace-nowrap">
                                             PDF Grounded
                                         </span>
                                     )}
                                 </div>
-                                <h2 className="text-sm sm:text-base md:text-lg font-bold text-white tracking-tight truncate">
+                                <h2 className="text-sm sm:text-base md:text-lg font-semibold text-zinc-950 dark:text-white tracking-tight truncate">
                                     AI Interactive Flashcards
                                 </h2>
-                                <p className="text-[11px] sm:text-xs text-neutral-400 truncate max-w-full">
+                                <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-full">
                                     {fileTitle} {courseCode && `• ${courseCode}`}
                                 </p>
                             </div>
@@ -183,13 +183,13 @@ export default function FlashcardsModal({
                                 onClick={() => fetchFlashcards(true)}
                                 title="Regenerate Deck"
                                 disabled={isLoading}
-                                className="p-1.5 sm:p-2 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 transition"
+                                className="p-1.5 sm:p-2 rounded-xl bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200 dark:border-white/10 transition"
                             >
                                 <RotateCcw size={15} className={isLoading ? "animate-spin" : ""} />
                             </button>
                             <button
                                 onClick={onClose}
-                                className="p-1.5 sm:p-2 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 transition"
+                                className="p-1.5 sm:p-2 rounded-xl bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200 dark:border-white/10 transition"
                             >
                                 <X size={16} />
                             </button>
@@ -200,16 +200,16 @@ export default function FlashcardsModal({
                     <div className="p-5 flex-1 flex flex-col items-center justify-center overflow-y-auto min-h-[350px]">
                         {isLoading ? (
                             <div className="flex flex-col items-center justify-center py-16 gap-3">
-                                <div className="w-12 h-12 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin" />
-                                <p className="text-sm text-cyan-300 font-medium">Generating High-Yield Flashcards...</p>
-                                <p className="text-xs text-neutral-500">Extracting formulas, definitions & theorems</p>
+                                <div className="w-12 h-12 rounded-full border-2 border-zinc-200 dark:border-white/15 border-t-zinc-950 dark:border-t-white animate-spin" />
+                                <p className="text-sm text-zinc-950 dark:text-white font-medium">Generating High-Yield Flashcards...</p>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">Extracting formulas, definitions &amp; theorems</p>
                             </div>
                         ) : error ? (
-                            <div className="text-center py-12 px-4">
-                                <p className="text-red-400 text-sm mb-3">{error}</p>
+                            <div className="text-center py-12 px-4 space-y-3">
+                                <p className="text-rose-700 dark:text-rose-300 text-sm">{error}</p>
                                 <button
                                     onClick={() => fetchFlashcards(true)}
-                                    className="px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded-xl text-xs font-semibold border border-cyan-500/40 transition"
+                                    className="px-4 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 rounded-xl text-xs font-semibold transition hover:opacity-90"
                                 >
                                     Retry Generation
                                 </button>
@@ -217,18 +217,18 @@ export default function FlashcardsModal({
                         ) : currentCard ? (
                             <div className="w-full flex flex-col items-center gap-4">
                                 {/* Progress & Mastered Counter */}
-                                <div className="w-full flex items-center justify-between text-xs text-neutral-400 px-1">
-                                    <span className="font-semibold text-cyan-400">
+                                <div className="w-full flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 px-1">
+                                    <span className="font-mono font-semibold text-zinc-950 dark:text-white">
                                         Card {currentIndex + 1} of {cards.length}
                                     </span>
                                     <div className="flex items-center gap-3">
-                                        <span className="text-[11px] text-neutral-400">
-                                            Mastered: <strong className="text-emerald-400">{knownCards.size}</strong>/{cards.length}
+                                        <span className="text-[11px] font-mono">
+                                            Mastered: <strong className="text-zinc-950 dark:text-white">{knownCards.size}</strong>/{cards.length}
                                         </span>
                                         <button
                                             onClick={handleShuffle}
                                             title="Shuffle Deck"
-                                            className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition"
+                                            className="flex items-center gap-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition"
                                         >
                                             <Shuffle size={12} /> Shuffle
                                         </button>
@@ -239,13 +239,13 @@ export default function FlashcardsModal({
                                 <div
                                     onClick={() => setIsFlipped(!isFlipped)}
                                     style={{ perspective: "1200px" }}
-                                    className="relative w-full h-[280px] sm:h-[320px] cursor-pointer select-none"
+                                    className="relative w-full h-[290px] sm:h-[330px] cursor-pointer select-none"
                                 >
                                     <motion.div
                                         animate={{ rotateY: isFlipped ? 180 : 0 }}
-                                        transition={{ duration: 0.5, ease: "easeInOut" }}
+                                        transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
                                         style={{ transformStyle: "preserve-3d" }}
-                                        className="relative w-full h-full rounded-2xl shadow-xl"
+                                        className="relative w-full h-full rounded-2xl"
                                     >
                                         {/* FRONT FACE (Question) */}
                                         <div
@@ -254,19 +254,19 @@ export default function FlashcardsModal({
                                                 WebkitBackfaceVisibility: "hidden",
                                                 transform: "rotateY(0deg)"
                                             }}
-                                            className="absolute inset-0 bg-gradient-to-br from-neutral-800/90 to-neutral-900/95 border border-cyan-500/30 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-2xl"
+                                            className="absolute inset-0 glass-card border border-[#c59b27]/25 dark:border-white/15 rounded-2xl p-4 sm:p-6 flex flex-col justify-between"
                                         >
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                                                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-zinc-950 text-white dark:bg-white dark:text-zinc-950">
                                                     {currentCard.category || "Question"}
                                                 </span>
-                                                <span className="text-[10px] text-neutral-400 flex items-center gap-1">
-                                                    <Sparkles size={11} className="text-cyan-400" /> Click to reveal answer
+                                                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                                                    <Sparkles size={11} /> Click to reveal answer
                                                 </span>
                                             </div>
 
-                                            <div className="text-center my-auto py-2">
-                                                <div className="text-base sm:text-lg font-medium text-white leading-relaxed markdown-content">
+                                            <div className="text-center my-auto py-2 overflow-y-auto max-h-[190px]">
+                                                <div className="text-base sm:text-lg font-medium text-zinc-950 dark:text-white leading-relaxed markdown-content">
                                                     <ReactMarkdown
                                                         remarkPlugins={[remarkMath]}
                                                         rehypePlugins={[rehypeKatex]}
@@ -276,7 +276,7 @@ export default function FlashcardsModal({
                                                 </div>
                                             </div>
 
-                                            <div className="text-center text-[11px] text-neutral-500">
+                                            <div className="text-center text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
                                                 Flip Card ↻
                                             </div>
                                         </div>
@@ -288,19 +288,19 @@ export default function FlashcardsModal({
                                                 WebkitBackfaceVisibility: "hidden",
                                                 transform: "rotateY(180deg)"
                                             }}
-                                            className="absolute inset-0 bg-gradient-to-br from-neutral-800/95 to-neutral-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
+                                            className="absolute inset-0 glass-card border-2 border-[#b8860b]/55 dark:border-white/30 rounded-2xl p-4 sm:p-6 flex flex-col justify-between overflow-y-auto"
                                         >
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                                                    Answer & Explanation
+                                                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-white/15 text-zinc-900 dark:text-white">
+                                                    Answer &amp; Explanation
                                                 </span>
-                                                <span className="text-[10px] text-neutral-400">
+                                                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
                                                     Click to view question
                                                 </span>
                                             </div>
 
                                             <div className="my-auto py-2">
-                                                <div className="text-sm sm:text-base text-neutral-100 leading-relaxed markdown-content">
+                                                <div className="text-sm sm:text-base text-zinc-800 dark:text-zinc-100 leading-relaxed markdown-content">
                                                     <ReactMarkdown
                                                         remarkPlugins={[remarkMath]}
                                                         rehypePlugins={[rehypeKatex]}
@@ -310,9 +310,9 @@ export default function FlashcardsModal({
                                                 </div>
 
                                                 {currentCard.keyFormula && (
-                                                    <div className="mt-3 p-2.5 rounded-xl bg-black/40 border border-emerald-500/20 text-xs text-emerald-200">
-                                                        <span className="text-[10px] font-bold uppercase text-emerald-400 block mb-1">Key Formula:</span>
-                                                        <div className="text-xs sm:text-sm text-emerald-100 overflow-x-auto py-0.5">
+                                                    <div className="mt-3 p-3 rounded-xl bg-[#fdf8ec]/90 dark:bg-black/40 border border-[#c59b27]/30 dark:border-white/10 text-xs text-zinc-900 dark:text-zinc-100">
+                                                        <span className="text-[10px] font-mono font-bold uppercase text-[#8a6518] dark:text-zinc-400 block mb-1">Key Formula:</span>
+                                                        <div className="text-xs sm:text-sm text-zinc-950 dark:text-white overflow-x-auto py-0.5">
                                                             <ReactMarkdown
                                                                 remarkPlugins={[remarkMath]}
                                                                 rehypePlugins={[rehypeKatex]}
@@ -324,7 +324,7 @@ export default function FlashcardsModal({
                                                 )}
                                             </div>
 
-                                            <div className="text-center text-[11px] text-neutral-500">
+                                            <div className="text-center text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
                                                 Click to flip back
                                             </div>
                                         </div>
@@ -335,7 +335,7 @@ export default function FlashcardsModal({
                                 <div className="w-full flex items-center justify-between gap-3 mt-1">
                                     <button
                                         onClick={handlePrev}
-                                        className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 text-neutral-300 rounded-xl text-xs font-semibold border border-white/10 transition"
+                                        className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-800 dark:text-zinc-200 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-white/10 transition"
                                     >
                                         <ChevronLeft size={16} /> Prev
                                     </button>
@@ -344,8 +344,8 @@ export default function FlashcardsModal({
                                         onClick={() => toggleKnown(currentCard.id)}
                                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
                                             isMastered
-                                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                                                : "bg-white/5 text-neutral-400 hover:text-white border-white/10"
+                                                ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
+                                                : "bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white border-zinc-200 dark:border-white/10"
                                         }`}
                                     >
                                         <CheckCircle2 size={15} />
@@ -354,7 +354,7 @@ export default function FlashcardsModal({
 
                                     <button
                                         onClick={handleNext}
-                                        className="flex items-center gap-1.5 px-3 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded-xl text-xs font-semibold border border-cyan-500/40 transition"
+                                        className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 rounded-xl text-xs font-semibold hover:opacity-90 transition"
                                     >
                                         Next <ChevronRight size={16} />
                                     </button>

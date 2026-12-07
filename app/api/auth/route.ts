@@ -78,9 +78,10 @@ export async function POST(request: Request) {
                 { expiresIn: '7d', algorithm: 'HS256' }
             );
 
+            const nowIso = new Date().toISOString();
             const response = NextResponse.json({
                 success: true,
-                user: { id: 'admin_user', name: 'Super Admin', role: 'admin' },
+                user: { id: 'admin_user', name: 'Super Admin', role: 'admin', last_login_at: nowIso },
                 deviceBound: true,
                 message: "Device successfully verified and bound."
             });
@@ -159,9 +160,10 @@ export async function POST(request: Request) {
                         { expiresIn: '7d', algorithm: 'HS256' }
                     );
 
+                    const nowIso = new Date().toISOString();
                     const response = NextResponse.json({
                         success: true,
-                        user: { id: 'admin_user', name: 'Super Admin', role: 'admin' },
+                        user: { id: 'admin_user', name: 'Super Admin', role: 'admin', last_login_at: nowIso },
                         deviceTrusted: true
                     });
 
@@ -249,9 +251,10 @@ export async function POST(request: Request) {
             // Salt rounds = 12 for industry-standard password hashing resistance
             const password_hash = await bcrypt.hash(cleanPassword, 12);
             
+            const nowIso = new Date().toISOString();
             const { error: updateError } = await supabase
                 .from('students')
-                .update({ password_hash, email: cleanEmail })
+                .update({ password_hash, email: cleanEmail, login_count: 1, last_visited_at: nowIso })
                 .eq('id', cleanId);
 
             if (updateError) {
@@ -267,7 +270,15 @@ export async function POST(request: Request) {
             
             const response = NextResponse.json({
                 success: true,
-                user: { id: student.id, name: student.name, role: 'student' }
+                user: {
+                    id: student.id,
+                    name: student.name,
+                    role: 'student',
+                    login_count: 1,
+                    traffic_count: student.traffic_count || 0,
+                    last_login_at: nowIso,
+                    member_since: student.created_at || nowIso
+                }
             });
 
             response.cookies.set('auth_token', token, {
@@ -296,11 +307,13 @@ export async function POST(request: Request) {
                 return NextResponse.json({ success: false, error: "Invalid credentials." }, { status: 401 });
             }
 
-            // Increment login count
+            // Increment login count and record last login timestamp
+            const nowIso = new Date().toISOString();
             const currentCount = student.login_count || 0;
+            const nextCount = currentCount + 1;
             await supabase
                 .from('students')
-                .update({ login_count: currentCount + 1 })
+                .update({ login_count: nextCount, last_visited_at: nowIso })
                 .eq('id', student.id);
 
             const token = jwt.sign(
@@ -311,7 +324,15 @@ export async function POST(request: Request) {
             
             const response = NextResponse.json({
                 success: true,
-                user: { id: student.id, name: student.name, role: 'student' }
+                user: {
+                    id: student.id,
+                    name: student.name,
+                    role: 'student',
+                    login_count: nextCount,
+                    traffic_count: student.traffic_count || 0,
+                    last_login_at: nowIso,
+                    member_since: student.created_at || student.last_visited_at || nowIso
+                }
             });
 
             response.cookies.set('auth_token', token, {

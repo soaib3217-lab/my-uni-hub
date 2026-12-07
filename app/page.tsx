@@ -11,7 +11,7 @@ import {
     Download, ArrowLeft, BarChart2, Users, Activity, Eye, Clock, RefreshCw,
     LogIn, Github,
     Star, Share2, Calculator, BookOpen, Check, ShieldCheck,
-    Layers, Pencil
+    Layers, Pencil, Sun, Moon
 } from 'lucide-react';
 
 import ReactMarkdown from 'react-markdown';
@@ -23,6 +23,10 @@ import GpaCalculatorModal from '@/components/GpaCalculatorModal';
 import QuizModal from '@/components/QuizModal';
 import CheatSheetModal from '@/components/CheatSheetModal';
 import FlashcardsModal from '@/components/FlashcardsModal';
+import { useTheme } from '@/components/ThemeProvider';
+import BrandLogo from '@/components/BrandLogo';
+import ScrollReactiveBackground from '@/components/ScrollReactiveBackground';
+import { useSmoothWheelScroll } from '@/lib/useSmoothWheelScroll';
 
 const GUEST_PREVIEW_FILE_LIMIT = 5;
 
@@ -108,7 +112,7 @@ function HighlightText({ text, highlight }: { text: string; highlight: string })
                 part.match ? (
                     <mark
                         key={i}
-                        className="bg-cyan-400/25 text-cyan-200 px-1 py-0.5 rounded font-bold border border-cyan-400/40 shadow-[0_0_8px_rgba(6,182,212,0.3)] not-italic"
+                        className="bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-1 py-0.5 rounded font-semibold not-italic"
                     >
                         {part.text}
                     </mark>
@@ -148,33 +152,28 @@ const FileThumbnail = ({ url, fileTitle }: { url: string, fileTitle: string }) =
         }
     };
 
-    const getDocGradient = (title: string) => {
-        const char = (title || 'A').charAt(0).toUpperCase();
-        if (char >= 'A' && char <= 'E') return 'from-blue-600/30 via-cyan-950/40 to-[#0c0d12]';
-        if (char >= 'F' && char <= 'J') return 'from-emerald-600/30 via-teal-950/40 to-[#0c0d12]';
-        if (char >= 'K' && char <= 'O') return 'from-purple-600/30 via-indigo-950/40 to-[#0c0d12]';
-        if (char >= 'P' && char <= 'T') return 'from-fuchsia-600/30 via-rose-950/40 to-[#0c0d12]';
-        return 'from-amber-600/30 via-orange-950/40 to-[#0c0d12]';
+    const getDocGradient = () => {
+        return 'from-zinc-100 via-zinc-50 to-white dark:from-zinc-900 dark:via-[#111114] dark:to-[#09090B]';
     };
 
     // If both Google Drive CDN and proxy fail (e.g. oversize >50MB files where Google provides no thumbnail)
     if (hasError || !imgSrc) {
         return (
-            <div className={`w-full h-full flex flex-col justify-between p-4 bg-gradient-to-br ${getDocGradient(fileTitle)} border border-white/5 relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-300`}>
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:10px_10px] opacity-60"></div>
+            <div className={`w-full h-full flex flex-col justify-between p-4 bg-gradient-to-br ${getDocGradient()} border border-zinc-200 dark:border-white/5 relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-300`}>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,0,0,0.05)_1px,transparent_1px)] dark:bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:10px_10px] opacity-70"></div>
                 <div className="relative z-10 flex items-center justify-between">
-                    <span className="text-[9px] font-mono tracking-wider uppercase text-cyan-300/90 font-bold bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded shadow-sm">
+                    <span className="text-[9px] font-mono tracking-wider uppercase text-zinc-900 dark:text-zinc-100 font-semibold bg-zinc-200/80 dark:bg-white/10 border border-zinc-300 dark:border-white/15 px-2 py-0.5 rounded">
                         PDF DOCUMENT
                     </span>
-                    <FileText size={16} className="text-cyan-300/70" />
+                    <FileText size={16} className="text-zinc-500 dark:text-zinc-400" />
                 </div>
                 <div className="relative z-10 flex flex-col gap-1.5 my-auto">
-                    <p className="text-xs font-semibold text-gray-200 line-clamp-3 leading-snug drop-shadow-sm">
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-3 leading-snug">
                         {fileTitle}
                     </p>
                 </div>
-                <div className="relative z-10 flex items-center gap-1.5 text-[10px] font-mono text-gray-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/80 animate-pulse"></span>
+                <div className="relative z-10 flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white"></span>
                     <span>ONLINE DOCUMENT</span>
                 </div>
             </div>
@@ -182,11 +181,11 @@ const FileThumbnail = ({ url, fileTitle }: { url: string, fileTitle: string }) =
     }
 
     return (
-        <div className="w-full h-full relative overflow-hidden bg-[#0d0e12]">
+        <div className="w-full h-full relative overflow-hidden bg-zinc-100 dark:bg-[#0d0e12]">
             {/* Shimmer skeleton while image streams in */}
             {!isLoaded && (
-                <div className="absolute inset-0 bg-white/[0.03] animate-pulse flex items-center justify-center">
-                    <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="w-6 h-6 rounded-full border-2 border-cyan-400/20 border-t-cyan-400"></motion.div>
+                <div className="absolute inset-0 bg-zinc-100 dark:bg-white/[0.03] animate-pulse flex items-center justify-center">
+                    <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="w-6 h-6 rounded-full border-2 border-zinc-300 dark:border-white/15 border-t-zinc-950 dark:border-t-white"></motion.div>
                 </div>
             )}
             <img
@@ -241,6 +240,11 @@ export default function Home() {
     const [searchTerm, setSearchTerm] = useState("");
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
 
+    // 🌓 Theme & OS-Independent Smooth Wheel Scrolling
+    const { theme, toggleTheme, mounted: themeMounted } = useTheme();
+    const mainScrollRef = useRef<HTMLDivElement>(null);
+    useSmoothWheelScroll(mainScrollRef, !selectedFile);
+
     // Chat States
     const [chatInput, setChatInput] = useState("");
     const [chatHistory, setChatHistory] = useState<{ role: string, text: string, modelUsed?: string, pdfAnalyzed?: boolean }[]>([]);
@@ -254,7 +258,16 @@ export default function Home() {
     const [allowFileEditing, setAllowFileEditing] = useState(false);
 
     // Auth & Admin States
-    const [currentUser, setCurrentUser] = useState<{ id: string, name: string, role?: string, traffic_count?: number, login_count?: number } | null>(null);
+    const [currentUser, setCurrentUser] = useState<{
+        id: string;
+        name: string;
+        role?: string;
+        traffic_count?: number;
+        login_count?: number;
+        last_login_at?: string | null;
+        member_since?: string | null;
+    } | null>(null);
+    const [showUserProfileModal, setShowUserProfileModal] = useState(false);
     const [showAdminModal, setShowAdminModal] = useState(false);
     const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot_password' | 'reset_password' | 'admin_otp'>('login');
     const [authForm, setAuthForm] = useState({ id: "", email: "", password: "", otp: "", newPassword: "" });
@@ -604,6 +617,102 @@ export default function Home() {
         });
     };
 
+    const syncProfileStats = (userObj: any, isFreshLogin = false) => {
+        if (!userObj || !userObj.id) return userObj;
+        const nowIso = new Date().toISOString();
+        const key = `statnotes_profile_stats_${userObj.id}`;
+        let stored: { login_count?: number; last_login_at?: string; member_since?: string } = {};
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) stored = JSON.parse(raw);
+        } catch {}
+
+        const loginCount =
+            typeof userObj.login_count === 'number' && userObj.login_count > 0
+                ? userObj.login_count
+                : isFreshLogin
+                ? (stored.login_count || 0) + 1
+                : (stored.login_count || 1);
+
+        const lastLoginAt =
+            userObj.last_login_at ||
+            (isFreshLogin ? nowIso : stored.last_login_at) ||
+            nowIso;
+
+        const candidates = [userObj.member_since, stored.member_since, lastLoginAt, nowIso]
+            .filter(Boolean)
+            .map((d) => new Date(d as string))
+            .filter((d) => !isNaN(d.getTime()))
+            .sort((a, b) => a.getTime() - b.getTime());
+
+        const memberSince = candidates[0]?.toISOString() || nowIso;
+
+        const merged = {
+            ...userObj,
+            login_count: loginCount,
+            last_login_at: lastLoginAt,
+            member_since: memberSince,
+        };
+
+        try {
+            localStorage.setItem(
+                key,
+                JSON.stringify({ login_count: loginCount, last_login_at: lastLoginAt, member_since: memberSince })
+            );
+        } catch {}
+
+        return merged;
+    };
+
+    const formatMemberDuration = (isoDate?: string | null) => {
+        if (!isoDate) return 'Today (< 1 day)';
+        const start = new Date(isoDate);
+        if (isNaN(start.getTime())) return 'Today (< 1 day)';
+        const diffMs = Math.max(0, Date.now() - start.getTime());
+        const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        if (totalDays === 0) return 'Today (< 1 day)';
+
+        const years = Math.floor(totalDays / 365);
+        const remAfterYears = totalDays % 365;
+        const weeks = Math.floor(remAfterYears / 7);
+        const days = remAfterYears % 7;
+
+        const parts: string[] = [];
+        if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+        if (weeks > 0) parts.push(`${weeks} ${weeks === 1 ? 'week' : 'weeks'}`);
+        if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+        return parts.join(', ');
+    };
+
+    const formatLastLogin = (isoDate?: string | null) => {
+        if (!isoDate) return 'Just now';
+        const d = new Date(isoDate);
+        if (isNaN(d.getTime())) return 'Just now';
+        return d.toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    };
+
+    const handleOpenUserProfile = async () => {
+        if (!currentUser) return;
+        setShowUserProfileModal(true);
+        try {
+            const res = await fetch('/api/auth/me');
+            const data = await res.json();
+            if (data.success && data.user) {
+                const enriched = syncProfileStats(data.user, false);
+                setCurrentUser(enriched);
+                try {
+                    localStorage.setItem('statnotes_user', JSON.stringify(enriched));
+                } catch {}
+            }
+        } catch {}
+    };
+
     async function attemptAutoLogin() {
         setAutoLoginStatus('processing');
         try {
@@ -611,11 +720,12 @@ export default function Home() {
             const data = await res.json();
 
             if (data.success && data.user) {
-                setCurrentUser(data.user);
+                const enrichedUser = syncProfileStats(data.user, false);
+                setCurrentUser(enrichedUser);
                 try {
-                    localStorage.setItem('statnotes_user', JSON.stringify(data.user));
+                    localStorage.setItem('statnotes_user', JSON.stringify(enrichedUser));
                 } catch {}
-                recordTrafficSession(data.user);
+                recordTrafficSession(enrichedUser);
                 setAutoLoginStatus('success');
                 setShowAdminModal(false);
                 setTimeout(() => {
@@ -875,11 +985,12 @@ export default function Home() {
                 }
 
                 if (authMode === 'login' || authMode === 'register' || authMode === 'admin_otp') {
-                    setCurrentUser(data.user);
+                    const enrichedUser = syncProfileStats(data.user, true);
+                    setCurrentUser(enrichedUser);
                     try {
-                        localStorage.setItem('statnotes_user', JSON.stringify(data.user));
+                        localStorage.setItem('statnotes_user', JSON.stringify(enrichedUser));
                     } catch {}
-                    recordTrafficSession(data.user);
+                    recordTrafficSession(enrichedUser);
                     setAutoLoginStatus('idle');
                     setShowAdminModal(false);
                     setAuthForm({ id: "", email: "", password: "", otp: "", newPassword: "" });
@@ -1589,89 +1700,45 @@ export default function Home() {
     }, [files, searchTerm, libraryFilter, bookmarks, recentFileIds]);
 
     return (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease: "easeOut" }} className="flex h-[100dvh] bg-transparent text-gray-100 font-sans overflow-hidden relative">
-            {/* 🌀 Glowing Circular Background Gradient Blobs (Continuous Fluid Motion with Staggered Delays) */}
-            <motion.div
-                animate={{
-                    x: [0, 50, -40, 0],
-                    y: [0, -50, 40, 0],
-                    scale: [1, 1.15, 0.92, 1],
-                }}
-                transition={{
-                    duration: 9,
-                    repeat: Infinity,
-                    repeatType: "mirror",
-                    ease: "easeInOut",
-                    delay: 0,
-                }}
-                className="absolute top-[-20%] left-[-10%] w-[70vw] h-[70vw] rounded-full bg-[radial-gradient(circle_at_center,rgba(79,70,229,0.28)_0%,transparent_65%)] pointer-events-none z-0"
-            />
-            <motion.div
-                animate={{
-                    x: [0, -45, 45, 0],
-                    y: [0, 45, -40, 0],
-                    scale: [1, 1.1, 0.94, 1],
-                }}
-                transition={{
-                    duration: 11,
-                    repeat: Infinity,
-                    repeatType: "mirror",
-                    ease: "easeInOut",
-                    delay: 1.5,
-                }}
-                className="absolute top-[10%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-[radial-gradient(circle_at_center,rgba(147,51,234,0.24)_0%,transparent_65%)] pointer-events-none z-0"
-            />
-            <motion.div
-                animate={{
-                    x: [0, 45, -50, 0],
-                    y: [0, -40, 45, 0],
-                    scale: [1, 1.16, 0.94, 1],
-                }}
-                transition={{
-                    duration: 13,
-                    repeat: Infinity,
-                    repeatType: "mirror",
-                    ease: "easeInOut",
-                    delay: 3,
-                }}
-                className="absolute bottom-[-30%] left-[10%] w-[80vw] h-[80vw] rounded-full bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.24)_0%,transparent_65%)] pointer-events-none z-0"
-            />
-
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="flex h-[100dvh] bg-[#efeae0] dark:bg-[#050505] text-zinc-950 dark:text-zinc-50 font-sans overflow-hidden relative transition-colors duration-300">
             <AnimatePresence>
                 {isMobileMenuOpen && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/90 z-40 md:hidden" onClick={() => setIsMobileMenuOpen(false)} />
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/50 dark:bg-black/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setIsMobileMenuOpen(false)} />
                 )}
             </AnimatePresence>
 
-            {/* ✨ FROSTED SIDEBAR ✨ */}
-            <aside className={`fixed md:relative inset-y-0 left-0 w-80 bg-[#060913] md:bg-white/[0.03] md:backdrop-blur-3xl border-r border-white/10 flex flex-col z-50 transform transition-transform duration-300 ease-out will-change-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} shadow-[4px_0_30px_rgba(0,0,0,0.5)]`}>
-                <div className="p-5 border-b border-white/5 flex flex-col gap-4 bg-transparent relative overflow-hidden">
-                    {/* Top subtle line */}
-                    <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"></div>
-
-                    <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-3 cursor-pointer group" onClick={handleGoHome}>
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-600/80 to-fuchsia-600/80 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all border border-white/10">
-                                <GraduationCap size={18} className="text-white" />
-                            </div>
-                            <h1 className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-100 to-white tracking-widest uppercase">STAT.Notes</h1>
+            {/* ✨ ARCHITECTURAL FROSTED GLASS SIDEBAR ✨ */}
+            <aside className={`fixed md:relative inset-y-0 left-0 w-80 glass-surface border-r border-[#c59b27]/20 dark:border-white/10 flex flex-col z-50 transform transition-transform duration-300 ease-out will-change-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} shadow-xl md:shadow-none`}>
+                <div className="p-5 border-b border-[#c59b27]/20 dark:border-white/10 flex flex-col gap-4 bg-transparent relative overflow-hidden">
+                    <div className="flex justify-between items-center gap-2">
+                        <div className="cursor-pointer group" onClick={handleGoHome}>
+                            <BrandLogo />
                         </div>
-                        <button className="md:hidden text-cyan-500/70 hover:text-cyan-400" onClick={() => setIsMobileMenuOpen(false)}><X size={20} /></button>
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                onClick={toggleTheme}
+                                title={theme === 'dark' ? "Switch to White Mode" : "Switch to Black Mode"}
+                                aria-label="Toggle color theme"
+                                className="p-2 rounded-xl bg-white/80 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 border border-[#c59b27]/25 hover:border-[#b8860b]/50 dark:border-white/10 transition-all active:scale-95 cursor-pointer"
+                            >
+                                {themeMounted && theme === 'dark' ? <Sun size={15} /> : <Moon size={15} className="text-[#8a6518] dark:text-zinc-300" />}
+                            </button>
+                            <button className="md:hidden p-1.5 text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white" onClick={() => setIsMobileMenuOpen(false)}><X size={20} /></button>
+                        </div>
                     </div>
 
                     <div className="flex gap-2">
-                        <button onClick={handleGoHome} className="p-2.5 bg-[#121216] hover:bg-white/5 rounded-lg text-gray-500 hover:text-cyan-400 transition border border-white/5">
+                        <button onClick={handleGoHome} className="p-2.5 bg-white/80 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 rounded-xl text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition border border-[#c59b27]/25 hover:border-[#b8860b]/50 dark:border-white/10">
                             <HomeIcon size={16} />
                         </button>
 
                         <div className="relative group flex-1">
-                            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-fuchsia-500/10 rounded-full blur-md opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"></div>
-                            <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-cyan-400 transition-colors z-10" />
-                            <input className="relative z-10 w-full bg-white/5 backdrop-blur-md text-xs text-cyan-50 pl-10 pr-9 py-2.5 rounded-full outline-none border border-white/10 focus:border-cyan-500/50 focus:bg-white/10 focus:shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all placeholder-gray-500 font-sans tracking-wide" placeholder="Search resources..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value.toLowerCase())} />
+                            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-[#8a6518] dark:group-focus-within:text-white transition-colors z-10" />
+                            <input className="relative z-10 w-full bg-white/75 dark:bg-white/5 text-xs text-zinc-950 dark:text-zinc-100 pl-9 pr-8 py-2.5 rounded-xl outline-none border border-[#c59b27]/25 dark:border-white/10 focus:border-[#b8860b] dark:focus:border-white/40 focus:bg-white dark:focus:bg-white/10 transition-all placeholder-zinc-400 dark:placeholder-zinc-500 font-sans tracking-wide" placeholder="Search resources..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value.toLowerCase())} />
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors z-20 p-0.5"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors z-20 p-0.5"
                                     title="Clear search"
                                 >
                                     <X size={13} />
@@ -1682,45 +1749,45 @@ export default function Home() {
 
                     {currentUser && (
                         <motion.div 
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="flex items-center gap-4 bg-gradient-to-r from-white/10 to-white/5 border border-white/20 p-2.5 rounded-[2rem] backdrop-blur-md relative overflow-hidden group cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.12)]"
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.99 }}
+                            onClick={handleOpenUserProfile}
+                            title="View Account Activity"
+                            className="flex items-center gap-3.5 glass-card border border-[#c59b27]/25 hover:border-[#b8860b]/60 dark:border-white/10 dark:hover:border-white/30 p-2.5 rounded-2xl relative overflow-hidden group cursor-pointer transition-colors"
                         >
-                            {/* Animated Background Glow */}
-                            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/20 to-fuchsia-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[2rem] -z-0"></div>
-                            
                             {/* Avatar */}
-                            <div className="relative w-10 h-10 rounded-full flex items-center justify-center text-sm font-black text-white shadow-[0_0_15px_rgba(6,182,212,0.4)] border-2 border-white/20 z-10 overflow-hidden">
-                                <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-fuchsia-500 group-hover:scale-110 transition-transform duration-500"></div>
-                                <span className="relative z-10">{currentUser.name.charAt(0)}</span>
+                            <div className="relative w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/45 dark:border-transparent shrink-0 shadow-sm">
+                                <span>{currentUser.name.charAt(0)}</span>
                             </div>
                             
                             {/* Info */}
                             <div className="flex-1 overflow-hidden relative z-10">
-                                <p className="text-[9px] font-mono text-cyan-300 uppercase tracking-widest flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_5px_rgba(34,211,238,0.8)]"></span>
+                                <p className="text-[9px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     {currentUser.role === 'admin' ? 'Super Admin' : 'Student'}
                                 </p>
-                                <p className="text-xs font-bold text-white truncate drop-shadow-md tracking-wide mt-0.5">{currentUser.name}</p>
+                                <p className="text-xs font-semibold text-zinc-950 dark:text-white truncate tracking-wide mt-0.5">{currentUser.name}</p>
                             </div>
+
+                            <ChevronRight size={14} className="text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
                         </motion.div>
                     )}
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar pb-20">
                     {!currentUser && (
-                        <div className="p-3 mb-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between gap-2 shadow-[0_0_15px_rgba(6,182,212,0.1)]">
+                        <div className="p-3 mb-3 rounded-2xl glass-card border border-[#c59b27]/28 dark:border-white/10 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                                <span className="w-2 h-2 rounded-full bg-[#b8860b] dark:bg-white animate-pulse shrink-0" />
                                 <div className="leading-tight">
-                                    <p className="text-[11px] font-mono font-bold text-cyan-200">Catalog Preview</p>
-                                    <p className="text-[9px] text-gray-400">5 demo documents available</p>
-                                    <p className="text-[9px] text-cyan-300/80">Login to view the rest of the files</p>
+                                    <p className="text-[11px] font-mono font-semibold text-zinc-950 dark:text-white">Catalog Preview</p>
+                                    <p className="text-[9px] text-zinc-500 dark:text-zinc-400">5 demo documents available</p>
+                                    <p className="text-[9px] text-zinc-700 dark:text-zinc-300">Login to view all files</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => openLoginModal('login')}
-                                className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-[10px] font-mono uppercase font-bold transition-all"
+                                className="px-2.5 py-1.5 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-[10px] font-mono uppercase font-semibold transition-all shrink-0"
                             >
                                 Sign In
                             </button>
@@ -1728,43 +1795,43 @@ export default function Home() {
                     )}
                     {structure.map((yData) => (
                         <div key={yData.year}>
-                            <button onClick={() => toggleState(setExpandedYears, yData.year)} className="w-full flex items-center gap-3 p-2 hover:bg-white/5 rounded-lg text-sm font-semibold transition-colors group">
-                                {expandedYears.includes(yData.year) ? <ChevronDown size={14} className="text-cyan-500 group-hover:text-cyan-400" /> : <ChevronRight size={14} className="text-gray-500 group-hover:text-cyan-400" />}
-                                <Folder size={14} className="text-cyan-500 fill-cyan-500/10 transition-colors" />
-                                <span className="text-gray-300 group-hover:text-white font-mono uppercase tracking-wider text-xs">{yData.year}</span>
+                            <button onClick={() => toggleState(setExpandedYears, yData.year)} className="w-full flex items-center gap-2.5 p-2 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-lg text-sm font-semibold transition-colors group">
+                                {expandedYears.includes(yData.year) ? <ChevronDown size={14} className="text-zinc-950 dark:text-white" /> : <ChevronRight size={14} className="text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white" />}
+                                <Folder size={14} className="text-zinc-700 dark:text-zinc-300 transition-colors" />
+                                <span className="text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white font-mono uppercase tracking-wider text-xs">{yData.year}</span>
                             </button>
 
                             <AnimatePresence>
                                 {expandedYears.includes(yData.year) && (
-                                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden ml-3 pl-3 border-l border-white/5">
+                                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden ml-3 pl-3 border-l border-zinc-200 dark:border-white/10">
                                         {yData.semesters.map((sData) => (
                                             <div key={sData.sem}>
-                                                <button onClick={() => toggleState(setExpandedSemesters, `${yData.year}-${sData.sem}`)} className="w-full flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg text-[11px] text-gray-400 mt-1 font-mono uppercase">
+                                                <button onClick={() => toggleState(setExpandedSemesters, `${yData.year}-${sData.sem}`)} className="w-full flex items-center gap-2 p-2 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-lg text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white mt-1 font-mono uppercase">
                                                     {expandedSemesters.includes(`${yData.year}-${sData.sem}`) ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                                                     {sData.sem}
                                                 </button>
 
                                                 {expandedSemesters.includes(`${yData.year}-${sData.sem}`) && (
                                                     <div className="ml-4 mt-1 space-y-1">
-                                                        {sData.folders.length === 0 && <div className="text-[10px] text-gray-700 pl-2 font-mono">NO_DATA_FOUND</div>}
+                                                        {sData.folders.length === 0 && <div className="text-[10px] text-zinc-400 dark:text-zinc-600 pl-2 font-mono">NO_DATA_FOUND</div>}
                                                         {sData.folders.map(folder => {
                                                             const fCode = (folder.code || '').trim().toLowerCase();
                                                             const hasCourseMatch = searchTerm.length > 0 && files.some(f => (f.course_code || '').trim().toLowerCase() === fCode && f.title.toLowerCase().includes(searchTerm));
                                                             const hasNewInCourse = files.some(f => (f.course_code || '').trim().toLowerCase() === fCode && isNewUpload(f.created_at));
                                                             return (
                                                             <div key={folder.id}>
-                                                                <button onClick={() => toggleState(setExpandedCourses, folder.code)} className="w-full flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg text-xs text-gray-300 border border-transparent transition-colors group">
-                                                                    {expandedCourses.includes(folder.code) ? <ChevronDown size={12} className="text-cyan-500" /> : <ChevronRight size={12} className="text-gray-600 group-hover:text-cyan-400" />}
-                                                                    <span className={`font-bold tracking-wide transition-colors ${hasCourseMatch ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]' : 'text-cyan-200/80 group-hover:text-white'}`}>{folder.code}</span>
+                                                                <button onClick={() => toggleState(setExpandedCourses, folder.code)} className="w-full flex items-center gap-2 p-2 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-lg text-xs text-zinc-700 dark:text-zinc-300 border border-transparent transition-colors group">
+                                                                    {expandedCourses.includes(folder.code) ? <ChevronDown size={12} className="text-zinc-950 dark:text-white" /> : <ChevronRight size={12} className="text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white" />}
+                                                                    <span className={`font-semibold tracking-wide transition-colors ${hasCourseMatch ? 'text-zinc-950 dark:text-white underline underline-offset-4' : 'text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white'}`}>{folder.code}</span>
                                                                     {hasCourseMatch ? (
-                                                                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_6px_rgba(34,211,238,0.8)] ml-auto" title="Contains matching files" />
+                                                                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white ml-auto" title="Contains matching files" />
                                                                     ) : hasNewInCourse ? (
-                                                                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)] animate-pulse ml-auto" title="Contains newly uploaded files" />
+                                                                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white animate-pulse ml-auto" title="Contains newly uploaded files" />
                                                                     ) : null}
                                                                 </button>
 
                                                                 {expandedCourses.includes(folder.code) && (
-                                                                    <div className="ml-3 pl-2 border-l border-white/5 mt-1 space-y-1">
+                                                                    <div className="ml-3 pl-2 border-l border-zinc-200 dark:border-white/10 mt-1 space-y-1">
                                                                         {CATEGORIES.map(cat => {
                                                                             const catLower = cat.trim().toLowerCase();
                                                                             const catFiles = files.filter(f => (f.course_code || '').trim().toLowerCase() === fCode && (f.category || '').trim().toLowerCase() === catLower && f.title.toLowerCase().includes(searchTerm));
@@ -1772,34 +1839,33 @@ export default function Home() {
                                                                             const hasNewInCat = catFiles.some(f => isNewUpload(f.created_at));
                                                                             return (
                                                                                 <div key={cat}>
-                                                                                    <button onClick={() => toggleState(setExpandedCategories, catKey)} className={`w-full flex items-center gap-2 p-1.5 hover:bg-white/5 rounded text-[10px] uppercase font-mono tracking-wider transition-colors ${expandedCategories.includes(catKey) ? 'text-cyan-400' : 'text-gray-500 hover:text-gray-300'}`}>
+                                                                                    <button onClick={() => toggleState(setExpandedCategories, catKey)} className={`w-full flex items-center gap-2 p-1.5 hover:bg-zinc-100 dark:hover:bg-white/5 rounded text-[10px] uppercase font-mono tracking-wider transition-colors ${expandedCategories.includes(catKey) ? 'text-zinc-950 dark:text-white font-semibold' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}>
                                                                                         {expandedCategories.includes(catKey) ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
                                                                                         {cat}
                                                                                         <div className="ml-auto flex items-center gap-1.5">
                                                                                             {hasNewInCat && (
-                                                                                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)] animate-pulse" title="New file uploaded recently" />
+                                                                                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white animate-pulse" title="New file uploaded recently" />
                                                                                             )}
-                                                                                            <span className={`text-[9px] px-1 rounded border transition-colors ${searchTerm && catFiles.length > 0 ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 font-bold shadow-[0_0_6px_rgba(6,182,212,0.3)]' : 'bg-white/5 text-gray-400 border-white/5'}`}>{catFiles.length}</span>
+                                                                                            <span className={`text-[9px] px-1.5 rounded border transition-colors ${searchTerm && catFiles.length > 0 ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white font-bold' : 'bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/10'}`}>{catFiles.length}</span>
                                                                                         </div>
                                                                                     </button>
                                                                                     {expandedCategories.includes(catKey) && (
                                                                                         <div className="ml-4 space-y-1 mt-1">
-                                                                                            {catFiles.length === 0 && <div className="text-[9px] text-gray-700 italic px-2 font-mono">// EMPTY</div>}
+                                                                                            {catFiles.length === 0 && <div className="text-[9px] text-zinc-400 dark:text-zinc-600 italic px-2 font-mono">// EMPTY</div>}
                                                                                             {catFiles.map(file => {
                                                                                                 const isNew = isNewUpload(file.created_at);
                                                                                                 return (
                                                                                                 <div key={file.id} className="relative group">
-                                                                                                    <button onClick={() => handleSelectFile(file)} className={`w-full text-left flex items-center gap-2 p-2 rounded text-[11px] border transition-colors ${selectedFile?.id === file.id ? 'bg-white/10 text-white border-white/20 shadow-sm' : (searchTerm && file.title.toLowerCase().includes(searchTerm) ? 'bg-cyan-500/10 text-cyan-200 border-cyan-500/30 font-medium' : isNew ? 'bg-cyan-500/5 text-gray-200 border-cyan-500/30 hover:bg-cyan-500/10' : 'hover:bg-white/5 text-gray-400 border-transparent bg-transparent hover:text-gray-200')}`}>
-                                                                                                        <FileText size={12} className={selectedFile?.id === file.id ? "text-cyan-300" : (searchTerm && file.title.toLowerCase().includes(searchTerm) || isNew ? "text-cyan-400" : "")} />
+                                                                                                    <button onClick={() => handleSelectFile(file)} className={`w-full text-left flex items-center gap-2 p-2 rounded-lg text-[11px] border transition-colors ${selectedFile?.id === file.id ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm font-medium' : (searchTerm && file.title.toLowerCase().includes(searchTerm) ? 'bg-zinc-100 dark:bg-white/10 text-zinc-950 dark:text-white border-zinc-300 dark:border-white/20 font-medium' : isNew ? 'bg-zinc-50 dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-100 border-zinc-200 dark:border-white/15 hover:bg-zinc-100 dark:hover:bg-white/10' : 'hover:bg-zinc-100 dark:hover:bg-white/5 text-zinc-600 dark:text-zinc-400 border-transparent bg-transparent hover:text-zinc-950 dark:hover:text-zinc-100')}`}>
+                                                                                                        <FileText size={12} className="shrink-0" />
                                                                                                         <span className="truncate flex-1"><HighlightText text={file.title} highlight={searchTerm} /></span>
                                                                                                         {!currentUser && (
                                                                                                             <span title="Login required to read" className="inline-flex items-center shrink-0">
-                                                                                                                <Lock size={10} className="text-amber-400/70" />
+                                                                                                                <Lock size={10} className="opacity-60" />
                                                                                                             </span>
                                                                                                         )}
                                                                                                         {isNew && (
-                                                                                                            <span className="shrink-0 text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/50 shadow-[0_0_8px_rgba(6,182,212,0.4)] tracking-wider uppercase flex items-center gap-1" title="Uploaded within the last 72 hours">
-                                                                                                                <span className="w-1 h-1 rounded-full bg-cyan-300 animate-ping"></span>
+                                                                                                            <span className="shrink-0 text-[8px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 tracking-wider uppercase" title="Uploaded within the last 72 hours">
                                                                                                                 NEW
                                                                                                             </span>
                                                                                                         )}
@@ -1808,13 +1874,13 @@ export default function Home() {
                                                                                                         <button
                                                                                                             onClick={(e) => { e.stopPropagation(); openEditFileModal(file); }}
                                                                                                             title="Edit / Replace file"
-                                                                                                            className={`absolute ${allowFileDeletion ? 'right-6' : 'right-1'} top-1.5 p-1 text-cyan-300 opacity-0 group-hover:opacity-100 hover:bg-cyan-500/20 rounded transition-all btn-smooth`}
+                                                                                                            className={`absolute ${allowFileDeletion ? 'right-6' : 'right-1'} top-1.5 p-1 text-zinc-600 dark:text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-zinc-200 dark:hover:bg-white/15 rounded transition-all btn-smooth`}
                                                                                                         >
                                                                                                             <Pencil size={10} />
                                                                                                         </button>
                                                                                                     )}
                                                                                                     {currentUser && allowFileDeletion && (currentUser.role === 'admin' || file.uploader === currentUser.name) && (
-                                                                                                        <button onClick={() => handleDeleteFile(file)} title="Delete file" className="absolute right-1 top-1.5 p-1 text-red-400 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 rounded transition-all btn-smooth">
+                                                                                                        <button onClick={() => handleDeleteFile(file)} title="Delete file" className="absolute right-1 top-1.5 p-1 text-rose-600 dark:text-rose-400 opacity-0 group-hover:opacity-100 hover:bg-rose-500/15 rounded transition-all btn-smooth">
                                                                                                             <Trash2 size={10} />
                                                                                                         </button>
                                                                                                     )}
@@ -1840,26 +1906,26 @@ export default function Home() {
                     ))}
                 </div>
 
-                <div className="p-3.5 border-t border-white/10 bg-[#0d0d10]/70 flex items-center gap-2 relative">
+                <div className="p-3.5 border-t border-[#c59b27]/20 dark:border-white/10 glass-surface flex items-center gap-2 relative">
                     {!currentUser ? (
                         <>
                             <button
                                 onClick={() => openLoginModal('login')}
-                                className="flex-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded-xl flex items-center justify-center gap-2 py-2 text-xs font-bold border border-cyan-500/40 transition uppercase tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.2)]"
+                                className="flex-1 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl flex items-center justify-center gap-2 py-2.5 text-xs font-semibold transition uppercase tracking-wider shadow-sm"
                             >
                                 <Unlock size={14} /> Student Login
                             </button>
                             <button
                                 onClick={() => setShowGpaModal(true)}
                                 title="Semester GPA & CGPA Calculator"
-                                className="p-2.5 rounded-xl transition text-cyan-400 hover:text-cyan-300 hover:bg-white/5 border border-white/10 bg-[#121216]"
+                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                             >
                                 <Calculator size={15} />
                             </button>
                             <button
                                 onClick={() => setShowCoverGenerator(true)}
                                 title="Cover Page Generator"
-                                className="p-2.5 rounded-xl transition text-amber-400 hover:text-amber-300 hover:bg-white/5 border border-white/10 bg-[#121216]"
+                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                             >
                                 <FileText size={15} />
                             </button>
@@ -1869,7 +1935,7 @@ export default function Home() {
                             <button
                                 onClick={handleLogout}
                                 title="Logout"
-                                className="p-2 rounded-xl transition text-fuchsia-400 hover:text-fuchsia-300 hover:bg-white/5 border border-transparent hover:border-white/10 bg-[#121216]"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                             >
                                 <Lock size={15} />
                             </button>
@@ -1877,7 +1943,7 @@ export default function Home() {
                                 <button
                                     onClick={() => { setShowTrafficModal(true); fetchTrafficAnalytics(); }}
                                     title="Account Traffic, Analytics & Student Roster"
-                                    className="p-2 rounded-xl transition text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/20 bg-[#121216]"
+                                    className="p-2 rounded-xl transition text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                                 >
                                     <BarChart2 size={15} />
                                 </button>
@@ -1885,20 +1951,20 @@ export default function Home() {
                             <button
                                 onClick={() => setShowGpaModal(true)}
                                 title="Semester GPA & CGPA Calculator"
-                                className="p-2 rounded-xl transition text-cyan-400 hover:text-cyan-300 hover:bg-white/5 border border-transparent hover:border-white/10 bg-[#121216]"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                             >
                                 <Calculator size={15} />
                             </button>
                             <button
                                 onClick={() => setShowCoverGenerator(true)}
                                 title="Cover Page Generator"
-                                className="p-2 rounded-xl transition text-amber-400 hover:text-amber-300 hover:bg-white/5 border border-transparent hover:border-white/10 bg-[#121216]"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
                             >
                                 <FileText size={15} />
                             </button>
                             <div className="flex-1 flex gap-1.5">
-                                <button onClick={() => setShowAddFolderModal(true)} className="flex-1 bg-white/5 hover:bg-white/10 text-cyan-300 rounded-xl flex items-center justify-center gap-1 text-[10px] font-bold border border-white/10 transition uppercase py-2"><FolderPlus size={13} /> Folder</button>
-                                <button onClick={() => setShowAddFileModal(true)} className="flex-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-white rounded-xl flex items-center justify-center gap-1 text-[10px] font-bold border border-cyan-500/40 transition uppercase py-2"><Plus size={13} /> File</button>
+                                <button onClick={() => setShowAddFolderModal(true)} className="flex-1 bg-white dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-900 dark:text-zinc-100 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold border border-zinc-200 dark:border-white/10 transition uppercase py-2"><FolderPlus size={13} /> Folder</button>
+                                <button onClick={() => setShowAddFileModal(true)} className="flex-1 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold transition uppercase py-2"><Plus size={13} /> File</button>
                             </div>
                         </>
                     )}
@@ -1908,72 +1974,282 @@ export default function Home() {
             <div className="flex-1 flex flex-col relative bg-transparent w-full max-w-full overflow-hidden">
                 {/* Mobile Header */}
                 {!selectedFile && (
-                    <div className="md:hidden h-14 border-b border-white/10 flex items-center px-4 justify-between bg-white/[0.03] backdrop-blur-3xl shrink-0">
-                        <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-white tracking-widest uppercase">STAT.Notes</span>
+                    <div className="md:hidden h-14 border-b border-[#c59b27]/20 dark:border-white/10 flex items-center px-4 justify-between glass-surface shrink-0 z-20">
+                        <div onClick={handleGoHome} className="cursor-pointer">
+                            <BrandLogo compact size="sm" />
+                        </div>
                         <div className="flex items-center gap-2">
+                            <button
+                                onClick={toggleTheme}
+                                title={theme === 'dark' ? "Switch to White Mode" : "Switch to Black Mode"}
+                                aria-label="Toggle color theme"
+                                className="p-1.5 rounded-lg bg-white/80 dark:bg-white/5 border border-[#c59b27]/25 dark:border-white/10 text-zinc-700 dark:text-zinc-300"
+                            >
+                                {themeMounted && theme === 'dark' ? <Sun size={15} /> : <Moon size={15} className="text-[#8a6518] dark:text-zinc-300" />}
+                            </button>
                             {currentUser?.role === 'admin' && (
                                 <button 
                                     onClick={() => { setShowTrafficModal(true); fetchTrafficAnalytics(); }}
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold font-mono uppercase flex items-center gap-1"
+                                    className="px-2.5 py-1 rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-semibold font-mono uppercase flex items-center gap-1"
                                 >
                                     <BarChart2 size={12} /> Traffic
                                 </button>
                             )}
-                            <button onClick={() => setIsMobileMenuOpen(true)} className="text-cyan-400"><Menu size={24} /></button>
+                            <button onClick={() => setIsMobileMenuOpen(true)} className="text-zinc-950 dark:text-white p-1"><Menu size={22} /></button>
                         </div>
                     </div>
                 )}
 
                 {selectedFile && !currentUser && !isGuestPreviewFile(selectedFile) ? (
-                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center m-4 bg-[#0a0a0c]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl">
-                        <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)]">
-                            <Lock size={30} />
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center m-4 glass-modal border border-[#c59b27]/25 dark:border-white/10 rounded-2xl">
+                        <div className="w-16 h-16 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center mb-4 shadow-sm">
+                            <Lock size={28} />
                         </div>
-                        <h2 className="text-xl font-bold text-white mb-2">Student Authentication Required</h2>
-                        <p className="text-xs text-gray-400 max-w-sm font-mono mb-6 leading-relaxed">
-                            This file is available to authenticated students only. Please sign in with your Student ID to read and view <span className="text-cyan-300 font-bold">{selectedFile.title}</span>.
+                        <h2 className="text-xl font-bold text-zinc-950 dark:text-white mb-2">Student Authentication Required</h2>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm font-mono mb-6 leading-relaxed">
+                            This file is available to authenticated students only. Please sign in with your Student ID to read and view <span className="text-zinc-950 dark:text-white font-bold">{selectedFile.title}</span>.
                         </p>
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={() => openLoginModal('login')}
-                                className="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold uppercase text-xs tracking-wider transition-all shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                                className="px-6 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 font-semibold uppercase text-xs tracking-wider transition-all shadow-sm"
                             >
                                 Sign In to Read
                             </button>
                             <button
                                 onClick={handleGoHome}
-                                className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 text-xs font-mono uppercase transition-all"
+                                className="px-5 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-300 dark:border-white/10 text-xs font-mono uppercase transition-all"
                             >
                                 Back to Catalog
                             </button>
                         </div>
                     </div>
                 ) : selectedFile ? (
-                    <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-0 md:p-4 gap-4 relative">
+                    <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-0 gap-0 md:gap-3 relative">
                         {/* PDF Viewer Area */}
                         <motion.div 
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -15 }}
                             transition={{ duration: 0.25, ease: "easeOut" }}
-                            className="flex-1 bg-white/[0.04] backdrop-blur-2xl md:rounded-2xl border-x md:border border-white/10 overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.4)] relative flex flex-col"
+                            className="flex-1 bg-white dark:bg-[#09090B] overflow-hidden relative flex flex-col"
                         >
-                            <div className="h-16 bg-black/20 border-b border-white/10 flex items-center justify-between px-3 md:px-5 gap-2 md:gap-3 relative shrink-0">
-                                <button
-                                    onClick={handleGoHome}
-                                    className="p-2 -ml-1 md:ml-0 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl transition-all flex items-center gap-1.5 shrink-0 group border border-transparent hover:border-white/10"
-                                    title="Back to Library"
-                                    aria-label="Back to Library"
-                                >
-                                    <ArrowLeft size={18} className="text-cyan-400 group-hover:-translate-x-0.5 transition-transform" />
-                                    <span className="text-xs font-mono uppercase hidden sm:inline text-gray-300">Back</span>
-                                </button>
-                                <div className="flex flex-col overflow-hidden flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-[10px] bg-white/10 text-cyan-200 px-2.5 py-0.5 rounded-md border border-white/10 whitespace-nowrap font-medium tracking-wide">{selectedFile.category}</span>
-                                        <span className="text-[10px] text-gray-400 flex items-center gap-1 font-medium truncate"><User size={12} className="shrink-0" /> <span className="truncate">{selectedFile.uploader || "UNKNOWN_USER"}</span></span>
+                            <div className="glass-surface border-b border-[#c59b27]/20 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between px-3 py-2 md:py-0 md:px-5 md:h-16 gap-1.5 md:gap-3 relative z-30 shrink-0">
+                                <div className="flex items-center justify-between gap-2 w-full md:w-auto md:flex-1 md:min-w-0">
+                                    <button
+                                        onClick={handleGoHome}
+                                        className="p-1.5 md:p-2 -ml-1 md:ml-0 text-zinc-600 hover:text-zinc-950 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/10 rounded-xl transition-all flex items-center gap-1.5 shrink-0 group border border-transparent hover:border-zinc-300 dark:hover:border-white/10"
+                                        title="Back to Library"
+                                        aria-label="Back to Library"
+                                    >
+                                        <ArrowLeft size={18} className="text-zinc-900 dark:text-white group-hover:-translate-x-0.5 transition-transform" />
+                                        <span className="text-xs font-mono uppercase hidden sm:inline text-zinc-700 dark:text-zinc-300">Back</span>
+                                    </button>
+                                    <div className="hidden md:flex flex-col overflow-hidden flex-1 min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[10px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-2.5 py-0.5 rounded-md whitespace-nowrap font-semibold tracking-wide">{selectedFile.category}</span>
+                                            <span className="text-[10px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1 font-medium truncate"><User size={12} className="shrink-0" /> <span className="truncate">{selectedFile.uploader || "UNKNOWN_USER"}</span></span>
+                                        </div>
+                                        <span className="text-sm font-bold text-zinc-950 dark:text-white truncate mt-0.5 tracking-wide">{selectedFile.title}</span>
                                     </div>
-                                    <span className="text-sm font-bold text-gray-100 truncate mt-0.5 tracking-wide">{selectedFile.title}</span>
+                                    <div className="md:hidden flex-1 min-w-0">
+                                        <span className="text-sm font-bold text-zinc-950 dark:text-white truncate block tracking-wide">{selectedFile.title}</span>
+                                    </div>
+
+                                    {/* Mobile Actions */}
+                                    <div className="flex md:hidden items-center gap-1 shrink-0">
+                                        <button
+                                            onClick={() => toggleBookmark(selectedFile.id)}
+                                            className={`p-2 rounded-xl border transition-all ${
+                                                bookmarks.includes(selectedFile.id)
+                                                    ? 'bg-zinc-950 border-zinc-950 text-white dark:bg-white dark:border-white dark:text-zinc-950'
+                                                    : 'bg-white border-zinc-200 text-zinc-600 dark:bg-white/5 dark:border-white/10 dark:text-zinc-400'
+                                            }`}
+                                            title="Bookmark"
+                                        >
+                                            <Star size={16} className={bookmarks.includes(selectedFile.id) ? "fill-current" : ""} />
+                                        </button>
+
+                                        <button
+                                            onClick={() => handleCopyShareLink(selectedFile.id, selectedFile.pdf_url)}
+                                            className="p-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:text-zinc-950 dark:bg-white/5 dark:border-white/10 dark:text-zinc-300 dark:hover:text-white transition-all"
+                                            title="Copy Drive Link"
+                                        >
+                                            {shareCopied ? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Share2 size={16} />}
+                                        </button>
+
+                                        <a
+                                            href={currentUser ? getDirectDownloadUrl(selectedFile.pdf_url) : '#'}
+                                            download={currentUser ? selectedFile.title : undefined}
+                                            target={currentUser ? "_blank" : undefined}
+                                            rel="noopener noreferrer"
+                                            onClick={(e) => {
+                                                if (!currentUser) {
+                                                    e.preventDefault();
+                                                    openLoginModal('login');
+                                                }
+                                            }}
+                                            className="p-2 text-white bg-zinc-950 hover:bg-zinc-800 border border-zinc-950 dark:text-zinc-950 dark:bg-white dark:hover:bg-zinc-200 dark:border-white rounded-xl transition-all shadow-sm flex items-center justify-center shrink-0"
+                                            title="Direct Download"
+                                            aria-label="Direct Download"
+                                        >
+                                            <Download size={16} />
+                                        </a>
+
+                                        {/* Mobile 3-Dot Menu */}
+                                        <div className="relative flex items-center">
+                                            <button onClick={() => setIsHeaderMenuOpen(!isHeaderMenuOpen)} className="p-2 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10 rounded-lg border border-zinc-200 dark:border-white/10 transition-all">
+                                                <MoreVertical size={20} />
+                                            </button>
+
+                                            {isHeaderMenuOpen && (
+                                                <div className="fixed inset-0 z-40" onClick={() => setIsHeaderMenuOpen(false)} />
+                                            )}
+
+                                            <AnimatePresence>
+                                                {isHeaderMenuOpen && (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                                                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                        exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                                                        transition={{ duration: 0.15 }}
+                                                        className="absolute right-0 top-full mt-2 w-56 bg-white/95 dark:bg-[#0D0D0F]/95 backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-2xl shadow-xl z-50 overflow-hidden"
+                                                    >
+                                                        <div className="p-1.5 flex flex-col gap-1">
+                                                            <button
+                                                                onClick={() => {
+                                                                    setShowCheatSheetModal(true);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                            >
+                                                                <BookOpen size={14} />
+                                                                <span>Exam Cheat Sheet</span>
+                                                            </button>
+
+                                                            <button
+                                                                onClick={() => {
+                                                                    setShowQuizModal(true);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                            >
+                                                                <Sparkles size={14} />
+                                                                <span>Take Practice Quiz</span>
+                                                            </button>
+
+                                                            <button
+                                                                onClick={() => {
+                                                                    setShowFlashcardsModal(true);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                            >
+                                                                <Layers size={14} />
+                                                                <span>AI Flashcards</span>
+                                                            </button>
+
+                                                            <button
+                                                                onClick={() => {
+                                                                    setIsAiOpen(true);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                            >
+                                                                <MessageSquare size={14} />
+                                                                <span>AI Tutor Assistant</span>
+                                                            </button>
+
+                                                            <div className="h-[1px] bg-zinc-200 dark:bg-white/10 my-0.5"></div>
+
+                                                            <a
+                                                                href={currentUser ? getDirectDownloadUrl(selectedFile.pdf_url) : '#'}
+                                                                download={currentUser ? selectedFile.title : undefined}
+                                                                target={currentUser ? "_blank" : undefined}
+                                                                rel="noopener noreferrer"
+                                                                onClick={(e) => {
+                                                                    setIsHeaderMenuOpen(false);
+                                                                    if (!currentUser) {
+                                                                        e.preventDefault();
+                                                                        openLoginModal('login');
+                                                                    }
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full"
+                                                            >
+                                                                <Download size={14} />
+                                                                <span>Direct Download</span>
+                                                            </a>
+
+                                                            <button
+                                                                onClick={() => {
+                                                                    setIsMobileMenuOpen(true);
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full"
+                                                            >
+                                                                <Menu size={14} />
+                                                                <span>Browse Library</span>
+                                                            </button>
+
+                                                            <a
+                                                                href={currentUser ? selectedFile.pdf_url : '#'}
+                                                                target={currentUser ? "_blank" : undefined}
+                                                                rel="noopener noreferrer"
+                                                                onClick={(e) => {
+                                                                    setIsHeaderMenuOpen(false);
+                                                                    if (!currentUser) {
+                                                                        e.preventDefault();
+                                                                        openLoginModal('login');
+                                                                    }
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full"
+                                                            >
+                                                                <ExternalLink size={14} />
+                                                                <span>External Link</span>
+                                                            </a>
+
+                                                            {currentUser?.role === 'admin' && allowFileEditing && (
+                                                                <button
+                                                                    onClick={() => {
+                                                                        openEditFileModal(selectedFile);
+                                                                        setIsHeaderMenuOpen(false);
+                                                                    }}
+                                                                    className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-zinc-800 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/10 rounded-lg transition-colors text-left w-full font-bold"
+                                                                >
+                                                                    <Pencil size={14} />
+                                                                    <span>Edit / Replace File</span>
+                                                                </button>
+                                                            )}
+
+                                                            <div className="h-[1px] bg-zinc-200 dark:bg-white/10 my-1"></div>
+
+                                                            <button
+                                                                onClick={() => {
+                                                                    handleGoHome();
+                                                                    setIsHeaderMenuOpen(false);
+                                                                }}
+                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10 rounded-lg transition-colors text-left w-full"
+                                                            >
+                                                                <ArrowLeft size={14} />
+                                                                <span>Back to Library</span>
+                                                            </button>
+                                                        </div>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Mobile Second Row: Category & Full Uploader Name */}
+                                <div className="flex md:hidden items-center gap-2 pl-9 pr-1 min-w-0">
+                                    <span className="text-[10px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-2 py-0.5 rounded-md font-semibold tracking-wide truncate max-w-[52%] shrink-0">
+                                        {selectedFile.category}
+                                    </span>
+                                    <span className="text-[11px] text-zinc-600 dark:text-zinc-300 flex items-center gap-1 font-medium min-w-0 flex-1">
+                                        <User size={11} className="shrink-0" />
+                                        <span className="truncate">{selectedFile.uploader || "UNKNOWN_USER"}</span>
+                                    </span>
                                 </div>
 
                                 {/* Desktop Actions: Sleek Icon Buttons with Smooth Hover Delay Reveal */}
@@ -1982,12 +2258,12 @@ export default function Home() {
                                         onClick={() => toggleBookmark(selectedFile.id)}
                                         className={`group relative inline-flex items-center border p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95 ${
                                             bookmarks.includes(selectedFile.id)
-                                                ? 'border-amber-500/50 bg-amber-500/15 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
-                                                : 'border-white/15 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white'
+                                                ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                                : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-600 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-400 dark:hover:text-white'
                                         }`}
                                         title={bookmarks.includes(selectedFile.id) ? "Saved in Bookmarks" : "Bookmark Note"}
                                     >
-                                        <Star size={16} className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${bookmarks.includes(selectedFile.id) ? "fill-amber-400 text-amber-400" : ""}`} />
+                                        <Star size={16} className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${bookmarks.includes(selectedFile.id) ? "fill-current" : ""}`} />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             {bookmarks.includes(selectedFile.id) ? 'Saved' : 'Bookmark'}
                                         </span>
@@ -1995,13 +2271,13 @@ export default function Home() {
 
                                     <button
                                         onClick={() => handleCopyShareLink(selectedFile.id, selectedFile.pdf_url)}
-                                        className="group relative inline-flex items-center border border-white/15 bg-white/5 hover:bg-white/10 text-gray-200 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 dark:hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title="Copy Drive Link"
                                     >
                                         {shareCopied ? (
-                                            <Check size={16} className="text-emerald-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                            <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         ) : (
-                                            <Share2 size={16} className="text-cyan-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                            <Share2 size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         )}
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             {shareCopied ? 'Copied!' : 'Share'}
@@ -2010,10 +2286,10 @@ export default function Home() {
 
                                     <button
                                         onClick={() => setShowCheatSheetModal(true)}
-                                        className="group relative inline-flex items-center border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-300 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(245,158,11,0.15)] active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 dark:hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title="Exam Cheat Sheet"
                                     >
-                                        <BookOpen size={16} className="text-amber-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <BookOpen size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             Cheat Sheet
                                         </span>
@@ -2021,10 +2297,10 @@ export default function Home() {
 
                                     <button
                                         onClick={() => setShowQuizModal(true)}
-                                        className="group relative inline-flex items-center border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(16,185,129,0.15)] active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 dark:hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title="Take Practice Quiz"
                                     >
-                                        <Sparkles size={16} className="text-emerald-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <Sparkles size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             Quiz Me
                                         </span>
@@ -2032,10 +2308,10 @@ export default function Home() {
 
                                     <button
                                         onClick={() => setShowFlashcardsModal(true)}
-                                        className="group relative inline-flex items-center border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-300 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(6,182,212,0.15)] active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 dark:hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title="Interactive AI Flashcards"
                                     >
-                                        <Layers size={16} className="text-cyan-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <Layers size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             Flashcards
                                         </span>
@@ -2045,12 +2321,12 @@ export default function Home() {
                                         onClick={() => setIsAiOpen(!isAiOpen)}
                                         className={`group relative inline-flex items-center border p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95 ${
                                             isAiOpen
-                                                ? 'border-fuchsia-500/50 bg-fuchsia-500/20 text-fuchsia-200 shadow-[0_0_15px_rgba(217,70,239,0.3)]'
-                                                : 'border-fuchsia-500/40 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300'
+                                                ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                                                : 'border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 dark:hover:text-white'
                                         }`}
                                         title="Toggle AI Tutor"
                                     >
-                                        <MessageSquare size={16} className="text-fuchsia-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <MessageSquare size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             AI Tutor
                                         </span>
@@ -2067,10 +2343,10 @@ export default function Home() {
                                                 openLoginModal('login');
                                             }
                                         }}
-                                        className="group relative inline-flex items-center border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-200 hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(6,182,212,0.15)] active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-950 bg-zinc-950 hover:bg-zinc-800 text-white dark:border-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title={currentUser ? "Download File" : "Login to Download"}
                                     >
-                                        <Download size={16} className="text-cyan-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <Download size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             Download
                                         </span>
@@ -2086,10 +2362,10 @@ export default function Home() {
                                                 openLoginModal('login');
                                             }
                                         }}
-                                        className="group relative inline-flex items-center border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
+                                        className="group relative inline-flex items-center border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-600 hover:text-zinc-950 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-300 dark:hover:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                         title={currentUser ? "Open in External Tab" : "Login to Open External Tab"}
                                     >
-                                        <ExternalLink size={16} className="text-neutral-400 group-hover:text-white shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                        <ExternalLink size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                         <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                             External
                                         </span>
@@ -2098,204 +2374,19 @@ export default function Home() {
                                     {currentUser?.role === 'admin' && allowFileEditing && (
                                         <button
                                             onClick={() => openEditFileModal(selectedFile)}
-                                            className="group relative inline-flex items-center border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-300 p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-[0_0_15px_rgba(245,158,11,0.15)] active:scale-95"
+                                            className="group relative inline-flex items-center border border-zinc-300 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white p-2.5 hover:px-3 rounded-xl transition-all duration-300 ease-out delay-0 group-hover:delay-150 shadow-sm active:scale-95"
                                             title="Edit / Replace File"
                                         >
-                                            <Pencil size={16} className="text-amber-400 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                                            <Pencil size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
                                             <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out delay-0 group-hover:delay-150 text-[11px] font-bold uppercase pointer-events-none">
                                                 Edit
                                             </span>
                                         </button>
                                     )}
                                 </div>
-
-                                {/* Mobile Actions */}
-                                <div className="flex md:hidden items-center gap-1">
-                                    <button
-                                        onClick={() => toggleBookmark(selectedFile.id)}
-                                        className={`p-2 rounded-xl border transition-all ${
-                                            bookmarks.includes(selectedFile.id)
-                                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                                                : 'bg-white/5 border-white/10 text-gray-400'
-                                        }`}
-                                        title="Bookmark"
-                                    >
-                                        <Star size={16} className={bookmarks.includes(selectedFile.id) ? "fill-amber-400" : ""} />
-                                    </button>
-
-                                    <button
-                                        onClick={() => handleCopyShareLink(selectedFile.id, selectedFile.pdf_url)}
-                                        className="p-2 rounded-xl bg-white/5 border border-white/10 text-cyan-400 hover:text-white transition-all"
-                                        title="Copy Drive Link"
-                                    >
-                                        {shareCopied ? <Check size={16} className="text-emerald-400" /> : <Share2 size={16} />}
-                                    </button>
-
-                                    <a
-                                        href={currentUser ? getDirectDownloadUrl(selectedFile.pdf_url) : '#'}
-                                        download={currentUser ? selectedFile.title : undefined}
-                                        target={currentUser ? "_blank" : undefined}
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => {
-                                            if (!currentUser) {
-                                                e.preventDefault();
-                                                openLoginModal('login');
-                                            }
-                                        }}
-                                        className="p-2 text-cyan-300 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-xl transition-all shadow-[0_0_12px_rgba(6,182,212,0.15)] flex items-center justify-center shrink-0"
-                                        title="Direct Download"
-                                        aria-label="Direct Download"
-                                    >
-                                        <Download size={16} className="text-cyan-400" />
-                                    </a>
-
-                                    {/* Mobile 3-Dot Menu */}
-                                    <div className="relative flex items-center">
-                                        <button onClick={() => setIsHeaderMenuOpen(!isHeaderMenuOpen)} className="p-2 text-cyan-400 hover:text-cyan-300 hover:bg-white/5 rounded-lg border border-white/5 transition-all">
-                                            <MoreVertical size={20} />
-                                        </button>
-
-                                        {isHeaderMenuOpen && (
-                                            <div className="fixed inset-0 z-40" onClick={() => setIsHeaderMenuOpen(false)} />
-                                        )}
-
-                                        <AnimatePresence>
-                                            {isHeaderMenuOpen && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                    exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                    transition={{ duration: 0.15 }}
-                                                    className="absolute right-0 top-full mt-2 w-56 bg-[#0a0a0c]/98 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] z-50 overflow-hidden"
-                                                >
-                                                    <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"></div>
-                                                    <div className="p-1.5 flex flex-col gap-1">
-                                                        <button
-                                                            onClick={() => {
-                                                                setShowCheatSheetModal(true);
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 rounded-lg transition-colors text-left w-full font-bold"
-                                                        >
-                                                            <BookOpen size={14} className="text-amber-400" />
-                                                            <span>Exam Cheat Sheet</span>
-                                                        </button>
-
-                                                        <button
-                                                            onClick={() => {
-                                                                setShowQuizModal(true);
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-emerald-300 hover:text-emerald-200 hover:bg-emerald-500/10 rounded-lg transition-colors text-left w-full font-bold"
-                                                        >
-                                                            <Sparkles size={14} className="text-emerald-400" />
-                                                            <span>Take Practice Quiz</span>
-                                                        </button>
-
-                                                        <button
-                                                            onClick={() => {
-                                                                setShowFlashcardsModal(true);
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/10 rounded-lg transition-colors text-left w-full font-bold"
-                                                        >
-                                                            <Layers size={14} className="text-cyan-400" />
-                                                            <span>AI Flashcards</span>
-                                                        </button>
-
-                                                        <button
-                                                            onClick={() => {
-                                                                setIsAiOpen(true);
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-fuchsia-300 hover:text-fuchsia-200 hover:bg-fuchsia-500/10 rounded-lg transition-colors text-left w-full font-bold"
-                                                        >
-                                                            <MessageSquare size={14} className="text-fuchsia-400" />
-                                                            <span>AI Tutor Assistant</span>
-                                                        </button>
-
-                                                        <div className="h-[1px] bg-white/5 my-0.5"></div>
-
-                                                        <a
-                                                            href={currentUser ? getDirectDownloadUrl(selectedFile.pdf_url) : '#'}
-                                                            download={currentUser ? selectedFile.title : undefined}
-                                                            target={currentUser ? "_blank" : undefined}
-                                                            rel="noopener noreferrer"
-                                                            onClick={(e) => {
-                                                                setIsHeaderMenuOpen(false);
-                                                                if (!currentUser) {
-                                                                    e.preventDefault();
-                                                                    openLoginModal('login');
-                                                                }
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/10 rounded-lg transition-colors text-left w-full"
-                                                        >
-                                                            <Download size={14} className="text-cyan-400" />
-                                                            <span>Direct Download</span>
-                                                        </a>
-
-                                                        <button
-                                                            onClick={() => {
-                                                                setIsMobileMenuOpen(true);
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-left w-full"
-                                                        >
-                                                            <Menu size={14} className="text-cyan-400" />
-                                                            <span>Browse Library</span>
-                                                        </button>
-
-                                                        <a
-                                                            href={currentUser ? selectedFile.pdf_url : '#'}
-                                                            target={currentUser ? "_blank" : undefined}
-                                                            rel="noopener noreferrer"
-                                                            onClick={(e) => {
-                                                                setIsHeaderMenuOpen(false);
-                                                                if (!currentUser) {
-                                                                    e.preventDefault();
-                                                                    openLoginModal('login');
-                                                                }
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-left w-full"
-                                                        >
-                                                            <ExternalLink size={14} className="text-cyan-400" />
-                                                            <span>External Link</span>
-                                                        </a>
-
-                                                        {currentUser?.role === 'admin' && allowFileEditing && (
-                                                            <button
-                                                                onClick={() => {
-                                                                    openEditFileModal(selectedFile);
-                                                                    setIsHeaderMenuOpen(false);
-                                                                }}
-                                                                className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 rounded-lg transition-colors text-left w-full font-bold"
-                                                            >
-                                                                <Pencil size={14} className="text-amber-400" />
-                                                                <span>Edit / Replace File</span>
-                                                            </button>
-                                                        )}
-
-                                                        <div className="h-[1px] bg-white/5 my-1"></div>
-
-                                                        <button
-                                                            onClick={() => {
-                                                                handleGoHome();
-                                                                setIsHeaderMenuOpen(false);
-                                                            }}
-                                                            className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors text-left w-full"
-                                                        >
-                                                            <ArrowLeft size={14} className="text-red-400" />
-                                                            <span>Back to Library</span>
-                                                        </button>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </div>
-                                </div>
                             </div>
 
-                            <div className="relative flex-1 w-full bg-[#0a0a0c] overflow-hidden flex flex-col">
+                            <div className="relative flex-1 w-full bg-white dark:bg-[#09090B] overflow-hidden flex flex-col">
                                 <AnimatePresence>
                                     {iframeLoading && (
                                         <motion.div 
@@ -2303,26 +2394,9 @@ export default function Home() {
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
                                             transition={{ duration: 0.35, ease: "easeOut" }}
-                                            className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#09090b]/95 backdrop-blur-md gap-5 select-none pointer-events-none"
+                                            className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md gap-5 select-none pointer-events-none"
                                         >
-                                            {/* Multi-layered orbital glowing spinner with staggered animation delays */}
                                             <div className="relative w-16 h-16 flex items-center justify-center">
-                                                {/* Concentric pulsing soft glow aura (with smooth delay) */}
-                                                <motion.div
-                                                    animate={{
-                                                        scale: [0.85, 1.25, 0.85],
-                                                        opacity: [0.25, 0.65, 0.25]
-                                                    }}
-                                                    transition={{
-                                                        duration: 2.2,
-                                                        repeat: Infinity,
-                                                        ease: "easeInOut",
-                                                        delay: 0.3
-                                                    }}
-                                                    className="absolute inset-0 rounded-full bg-cyan-500/20 blur-xl pointer-events-none"
-                                                />
-
-                                                {/* Outer Glowing Cyan Ring (Continuous 360° spin) */}
                                                 <motion.div
                                                     animate={{ rotate: [0, 360] }}
                                                     transition={{
@@ -2330,10 +2404,9 @@ export default function Home() {
                                                         repeat: Infinity,
                                                         ease: "linear"
                                                     }}
-                                                    className="absolute inset-0 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 border-r-cyan-400/60 shadow-[0_0_25px_rgba(6,182,212,0.6)]"
+                                                    className="absolute inset-0 rounded-full border-2 border-zinc-200 border-t-zinc-950 dark:border-zinc-800 dark:border-t-white"
                                                 />
 
-                                                {/* Inner Fuchsia/Teal Counter-Rotating Ring (With smooth delay) */}
                                                 <motion.div
                                                     animate={{ rotate: [360, 0] }}
                                                     transition={{
@@ -2342,10 +2415,9 @@ export default function Home() {
                                                         ease: "linear",
                                                         delay: 0.15
                                                     }}
-                                                    className="absolute inset-1.5 rounded-full border border-dashed border-cyan-400/30 border-t-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.3)]"
+                                                    className="absolute inset-1.5 rounded-full border border-dashed border-zinc-300 border-t-zinc-700 dark:border-zinc-700 dark:border-t-zinc-300"
                                                 />
 
-                                                {/* Floating Center Document Icon (Smooth hover-float with delay) */}
                                                 <motion.div
                                                     animate={{ y: [-2, 2, -2] }}
                                                     transition={{
@@ -2356,17 +2428,16 @@ export default function Home() {
                                                     }}
                                                     className="relative z-10 flex items-center justify-center"
                                                 >
-                                                    <FileText size={20} className="text-cyan-300 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+                                                    <FileText size={20} className="text-zinc-950 dark:text-white" />
                                                 </motion.div>
                                             </div>
 
-                                            {/* Staggered text & progress shimmer bar */}
                                             <div className="flex flex-col items-center gap-2 px-4 text-center">
                                                 <motion.p 
                                                     initial={{ opacity: 0, y: 6 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ duration: 0.3, delay: 0.18 }}
-                                                    className="text-xs font-mono font-bold tracking-widest uppercase text-cyan-200 drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]"
+                                                    className="text-xs font-mono font-bold tracking-widest uppercase text-zinc-950 dark:text-white"
                                                 >
                                                     INITIALIZING PREVIEW
                                                 </motion.p>
@@ -2375,19 +2446,18 @@ export default function Home() {
                                                     initial={{ opacity: 0, y: 6 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ duration: 0.3, delay: 0.32 }}
-                                                    className="text-[11px] text-gray-400 font-mono max-w-sm truncate"
+                                                    className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono max-w-sm truncate"
                                                 >
                                                     {selectedFile.title}
                                                 </motion.p>
 
-                                                {/* Sleek Neon Shimmer Progress Track (With delay) */}
                                                 <motion.div 
                                                     initial={{ opacity: 0, scaleX: 0.8 }}
                                                     animate={{ opacity: 1, scaleX: 1 }}
                                                     transition={{ duration: 0.35, delay: 0.45 }}
-                                                    className="w-32 h-1 bg-white/10 rounded-full overflow-hidden relative mt-1"
+                                                    className="w-32 h-1 bg-zinc-200 dark:bg-white/10 rounded-full overflow-hidden relative mt-1"
                                                 >
-                                                    <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-shimmer" />
+                                                    <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-zinc-950 dark:via-white to-transparent animate-shimmer" />
                                                 </motion.div>
                                             </div>
                                         </motion.div>
@@ -2397,53 +2467,53 @@ export default function Home() {
                                 <iframe
                                     key={`${selectedFile.id}-${selectedFile.pdf_url}`}
                                     src={getCleanPreviewUrl(selectedFile.pdf_url)}
-                                    className="flex-1 w-full border-0"
+                                    className="flex-1 border-0 bg-white dark:bg-[#09090B] -mx-3 w-[calc(100%+24px)] dark:mx-0 dark:w-full md:mx-0 md:w-full"
                                     title="Preview"
                                     loading="eager"
                                     onLoad={() => setIframeLoading(false)}
                                 />
                             </div>
 
-                            <button onClick={() => setIsAiOpen(!isAiOpen)} className="absolute bottom-6 right-6 bg-white/10 backdrop-blur-xl p-4 rounded-full text-white shadow-[0_8px_30px_rgba(0,0,0,0.3)] hover:shadow-[0_10px_40px_rgba(0,0,0,0.4)] hover:-translate-y-1 transition-all duration-300 z-10 flex items-center justify-center border border-white/20 hover:border-white/30 hover:bg-white/20 group">
-                                {isAiOpen ? <ChevronRight size={22} className="text-white drop-shadow-md" /> : <MessageSquare size={22} className="text-white drop-shadow-md" />}
+                            <button onClick={() => setIsAiOpen(!isAiOpen)} className="absolute bottom-6 right-6 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 p-4 rounded-full shadow-lg hover:-translate-y-1 transition-all duration-300 z-10 flex items-center justify-center border border-zinc-800 dark:border-zinc-200 group">
+                                {isAiOpen ? <ChevronRight size={22} /> : <MessageSquare size={22} />}
                             </button>
                         </motion.div>
 
                         {/* AI Tutor Panel */}
                         <AnimatePresence mode='popLayout'>
                             {isAiOpen && (
-                                <motion.div initial={{ width: 0, opacity: 0, x: 50 }} animate={{ width: 350, opacity: 1, x: 0 }} exit={{ width: 0, opacity: 0, x: 50 }} transition={{ duration: 0.4, ease: "easeOut" }} className="fixed md:relative inset-y-0 right-0 z-30 w-full md:w-[350px] bg-black/40 backdrop-blur-3xl border border-white/10 flex flex-col md:rounded-2xl overflow-hidden shadow-[-10px_0_40px_rgba(0,0,0,0.5)]">
-                                    <div className="p-4 border-b border-white/10 bg-white/5 flex flex-col gap-2 relative backdrop-blur-xl">
-                                        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-fuchsia-400/30 to-transparent"></div>
+                                <motion.div initial={{ width: 0, opacity: 0, x: 50 }} animate={{ width: 350, opacity: 1, x: 0 }} exit={{ width: 0, opacity: 0, x: 50 }} transition={{ duration: 0.4, ease: "easeOut" }} className="fixed md:relative inset-y-0 right-0 z-30 w-full md:w-[350px] glass-modal border border-[#c59b27]/25 dark:border-white/10 flex flex-col md:rounded-2xl overflow-hidden shadow-2xl">
+                                    <div className="gold-hairline h-[1.5px] w-full shrink-0" />
+                                    <div className="p-4 border-b border-[#c59b27]/15 dark:border-white/10 bg-white/40 dark:bg-[#111114] flex flex-col gap-2 relative">
                                         <div className="flex justify-between items-center w-full">
                                             <div className="flex items-center gap-2">
-                                                <Sparkles size={16} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]" />
-                                                <span className="text-[14px] font-bold text-white tracking-wide">Tutor AI</span>
+                                                <Sparkles size={16} className="text-zinc-950 dark:text-white" />
+                                                <span className="text-[14px] font-bold text-zinc-950 dark:text-white tracking-wide">Tutor AI</span>
                                             </div>
-                                            <button onClick={() => setIsAiOpen(false)} className="text-gray-400 hover:text-white transition bg-white/5 hover:bg-white/10 p-1.5 rounded-lg border border-transparent hover:border-white/10">
+                                            <button onClick={() => setIsAiOpen(false)} className="text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition bg-white hover:bg-zinc-100 dark:bg-white/5 dark:hover:bg-white/10 p-1.5 rounded-lg border border-zinc-200 dark:border-white/10">
                                                 <Minimize2 size={16} />
                                             </button>
                                         </div>
 
                                         {/* 🧠 Multi-Provider AI Model Selector */}
-                                        <div className="flex items-center gap-1.5 bg-black/60 border border-white/10 rounded-xl px-2.5 py-1">
-                                            <span className="text-[10px] uppercase font-mono text-neutral-400 shrink-0">Model:</span>
+                                        <div className="flex items-center gap-1.5 bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-white/10 rounded-xl px-2.5 py-1">
+                                            <span className="text-[10px] uppercase font-mono text-zinc-500 dark:text-zinc-400 shrink-0">Model:</span>
                                             <select
                                                 value={selectedAiModel}
                                                 onChange={(e) => setSelectedAiModel(e.target.value as any)}
-                                                className="flex-1 bg-transparent text-[11px] font-mono text-cyan-300 outline-none cursor-pointer"
+                                                className="flex-1 bg-transparent text-[11px] font-mono text-zinc-950 dark:text-white outline-none cursor-pointer"
                                             >
-                                                <option value="auto" className="bg-neutral-900 text-white">⚡ Auto (Gemini + Standby)</option>
-                                                <option value="gemini" className="bg-neutral-900 text-white">💎 Gemini 2.5 Flash</option>
-                                                <option value="claude" className="bg-neutral-900 text-white">🧠 Claude 4.5 (OpenRouter)</option>
-                                                <option value="llama" className="bg-neutral-900 text-white">⚡ Nemotron 3.5 (OpenRouter Free)</option>
+                                                <option value="auto" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Auto (Gemini + Standby)</option>
+                                                <option value="gemini" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Gemini 2.5 Flash</option>
+                                                <option value="claude" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Claude 4.5 (OpenRouter)</option>
+                                                <option value="llama" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Nemotron 3.5 (OpenRouter Free)</option>
                                             </select>
                                         </div>
 
                                         {/* 📄 Connected PDF Reading Indicator */}
                                         {selectedFile && (
-                                            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10px] font-mono">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                                            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                                 <span className="truncate max-w-[210px]" title={selectedFile.title}>Reading PDF: {selectedFile.title}</span>
                                             </div>
                                         )}
@@ -2451,30 +2521,30 @@ export default function Home() {
 
                                     <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-transparent flex flex-col" ref={chatScrollRef}>
                                         {chatHistory.length === 0 && (
-                                            <div className="flex-1 flex flex-col items-center justify-center text-center opacity-80 p-4">
-                                                <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mb-6 shadow-sm">
-                                                    <Sparkles size={28} className="text-cyan-400/80" />
+                                            <div className="flex-1 flex flex-col items-center justify-center text-center p-4">
+                                                <div className="w-14 h-14 bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-full flex items-center justify-center mb-5">
+                                                    <Sparkles size={24} className="text-zinc-950 dark:text-white" />
                                                 </div>
-                                                <h3 className="text-md font-black text-white mb-2 tracking-widest uppercase">System Ready</h3>
-                                                <p className="text-xs text-gray-400 mb-6 font-mono">DOCUMENT CONNECTED: <br /><b className="text-cyan-200/80">[{selectedFile.title}]</b></p>
+                                                <h3 className="text-sm font-bold text-zinc-950 dark:text-white mb-2 tracking-widest uppercase">System Ready</h3>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6 font-mono">DOCUMENT CONNECTED: <br /><b className="text-zinc-950 dark:text-white">[{selectedFile.title}]</b></p>
 
                                                 {suggestedQuestions.length === 0 ? (
                                                     <div className="mt-2 w-full">
                                                         <button
                                                             onClick={() => generateSuggestions(selectedFile.title)}
                                                             disabled={isAiLoading}
-                                                            className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 border border-white/10 text-white py-3 rounded-xl text-xs font-bold transition-all shadow-sm uppercase tracking-wider btn-smooth"
+                                                            className="w-full flex items-center justify-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 py-3 rounded-xl text-xs font-bold transition-all shadow-sm uppercase tracking-wider btn-smooth"
                                                         >
-                                                            {isAiLoading ? <Loader2 size={14} className="animate-spin text-fuchsia-400" /> : <Sparkles size={14} className="text-cyan-400/80" />}
+                                                            {isAiLoading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                                                             Init Analysis
                                                         </button>
-                                                        <p className="text-[9px] text-gray-500 mt-3 font-mono uppercase">Reads full PDF content</p>
+                                                        <p className="text-[9px] text-zinc-400 dark:text-zinc-500 mt-3 font-mono uppercase">Reads full PDF content</p>
                                                     </div>
                                                 ) : (
                                                     <div className="flex flex-col gap-3 w-full">
                                                         {suggestedQuestions.map((q, i) => (
-                                                            <button key={i} onClick={() => handleChat(q)} className="text-left text-xs bg-white/5 hover:bg-white/10 text-gray-200 p-3.5 rounded-xl border border-white/5 transition-all flex items-start gap-3 group btn-smooth">
-                                                                <Lightbulb size={14} className="text-fuchsia-400/60 group-hover:text-fuchsia-300 transition mt-0.5 shrink-0" />
+                                                            <button key={i} onClick={() => handleChat(q)} className="text-left text-xs bg-zinc-50 hover:bg-zinc-100 text-zinc-800 dark:bg-white/5 dark:hover:bg-white/10 dark:text-zinc-200 p-3.5 rounded-xl border border-zinc-200 dark:border-white/10 transition-all flex items-start gap-3 group btn-smooth">
+                                                                <Lightbulb size={14} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition mt-0.5 shrink-0" />
                                                                 <span className="leading-relaxed">{q}</span>
                                                             </button>
                                                         ))}
@@ -2484,32 +2554,32 @@ export default function Home() {
                                         )}
 
                                         {chatHistory.map((msg, i) => (
-                                            <div key={i} className={`mb-5 p-4 rounded-2xl text-sm leading-relaxed max-w-[90%] relative ${msg.role === 'user' ? 'bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-md border border-white/20 text-white ml-auto rounded-br-none shadow-[0_4px_15px_rgba(0,0,0,0.2)]' : 'bg-black/60 backdrop-blur-md border border-white/10 text-gray-200 mr-auto rounded-bl-none shadow-[0_4px_15px_rgba(0,0,0,0.2)]'}`}>
-                                                <div className="text-[10px] font-mono text-cyan-400/90 mb-1.5 flex items-center gap-1.5 flex-wrap">
+                                            <div key={i} className={`mb-5 p-4 rounded-2xl text-sm leading-relaxed max-w-[90%] relative ${msg.role === 'user' ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 ml-auto rounded-br-none shadow-sm' : 'bg-zinc-100 dark:bg-[#16161A] border border-zinc-200 dark:border-white/10 text-zinc-900 dark:text-zinc-200 mr-auto rounded-bl-none shadow-sm'}`}>
+                                                <div className={`text-[10px] font-mono mb-1.5 flex items-center gap-1.5 flex-wrap ${msg.role === 'user' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'}`}>
                                                     {msg.modelUsed && (
                                                         <div className="flex items-center gap-1">
-                                                            <Sparkles size={11} className="text-cyan-400" />
+                                                            <Sparkles size={11} />
                                                             <span>{msg.modelUsed}</span>
                                                         </div>
                                                     )}
                                                     {msg.pdfAnalyzed && (
-                                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 font-mono">
+                                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 font-mono">
                                                             <FileText size={9} /> PDF Analyzed
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="prose prose-invert max-w-none text-[13px] break-words">
-                                                    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]} components={{ p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />, a: ({ node, ...props }) => <a className="text-cyan-300 hover:text-cyan-200 hover:underline" {...props} />, code: ({ node, ...props }) => <code className="bg-black/50 text-cyan-200/80 px-1.5 py-0.5 rounded font-mono text-[11px] border border-white/10" {...props} /> }}>{msg.text}</ReactMarkdown>
+                                                <div className={`prose max-w-none text-[13px] break-words ${msg.role === 'user' ? 'prose-invert dark:prose-zinc' : 'prose-zinc dark:prose-invert'}`}>
+                                                    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]} components={{ p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />, a: ({ node, ...props }) => <a className="underline font-medium" {...props} />, code: ({ node, ...props }) => <code className="bg-black/10 dark:bg-white/10 px-1.5 py-0.5 rounded font-mono text-[11px]" {...props} /> }}>{msg.text}</ReactMarkdown>
                                                 </div>
                                             </div>
                                         ))}
-                                        {isAiLoading && <div className="flex items-center gap-2 text-[10px] font-mono text-fuchsia-400/80 pl-2 mb-4 uppercase tracking-wider"><Loader2 size={12} className="animate-spin" /> Processing...</div>}
+                                        {isAiLoading && <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 pl-2 mb-4 uppercase tracking-wider"><Loader2 size={12} className="animate-spin" /> Processing...</div>}
                                     </div>
 
-                                    <div className="p-4 border-t border-white/10 bg-black/40 backdrop-blur-xl relative z-10">
-                                        <div className="flex items-center gap-2 bg-black/60 border border-white/10 focus-within:border-white/30 focus-within:bg-black/80 rounded-xl px-2 py-1.5 transition-all shadow-inner">
-                                            <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleChat()} placeholder="Execute Query..." className="flex-1 bg-transparent border-none text-sm text-gray-100 p-2 outline-none placeholder-gray-500 font-mono" />
-                                            <button onClick={() => handleChat()} className="bg-white/10 hover:bg-white/20 p-2.5 rounded-lg text-white transition-all duration-300 border border-white/10 hover:border-white/20 hover:scale-105"><Send size={14} /></button>
+                                    <div className="p-4 border-t border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-[#111114] relative z-10">
+                                        <div className="flex items-center gap-2 bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-white/10 focus-within:border-zinc-950 dark:focus-within:border-white rounded-xl px-2 py-1.5 transition-all shadow-sm">
+                                            <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleChat()} placeholder="Ask a question..." className="flex-1 bg-transparent border-none text-sm text-zinc-950 dark:text-white p-2 outline-none placeholder-zinc-400 dark:placeholder-zinc-500 font-mono" />
+                                            <button onClick={() => handleChat()} className="bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 p-2.5 rounded-lg transition-all duration-200"><Send size={14} /></button>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -2518,61 +2588,62 @@ export default function Home() {
                     </div>
                 ) : (
                     <div className="flex-1 flex flex-col bg-transparent overflow-hidden min-h-0 relative">
-                        <div className="absolute inset-0 bg-[url('https://transparenttextures.com/patterns/cubes.png')] opacity-[0.015] pointer-events-none"></div>
+                        <ScrollReactiveBackground scrollContainerRef={mainScrollRef} />
 
-                        <div className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar smooth-scroll flex flex-col z-10" style={{ overscrollBehavior: 'contain' }}>
-                            {/* 🌐 Public Catalog Guest Banner */}
+                        <div ref={mainScrollRef} className="flex-1 p-4 md:p-8 overflow-y-auto custom-scrollbar flex flex-col z-10 relative" style={{ overscrollBehavior: 'contain' }}>
+                            {/* Public Catalog Guest Banner */}
                             {!currentUser && (
-                                <div className="mb-6 p-4 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-cyan-500/20 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div className="mb-6 p-4 rounded-2xl glass-card border border-[#c59b27]/28 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative overflow-hidden shrink-0">
+                                    <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-300 shrink-0 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
-                                            <BookOpen size={20} />
+                                        <div className="w-10 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/45 dark:border-transparent flex items-center justify-center shrink-0 shadow-sm">
+                                            <BookOpen size={18} className="text-[#e5be5c] dark:text-zinc-950" />
                                         </div>
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs font-bold text-white tracking-wide">Public Academic Catalog</span>
-                                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">Open Access</span>
+                                                <span className="text-xs font-semibold text-zinc-950 dark:text-white tracking-wide">Public Academic Catalog</span>
+                                                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#fdf8ec] dark:bg-white/10 border border-[#c59b27]/35 dark:border-white/10 text-[#8a6518] dark:text-zinc-300 font-semibold">Open Access</span>
                                             </div>
-                                            <p className="text-[11px] text-gray-400 mt-0.5">Browse course notes, question solves, and exams freely. Sign in with your Student ID to save cloud bookmarks & upload materials.</p>
-                                            <p className="text-[11px] text-cyan-300/70 italic mt-1">"{STAT_QUOTES[quoteIndex]}"</p>
+                                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Browse course notes, question solves, and exams freely. Sign in with your Student ID to save cloud bookmarks &amp; upload materials.</p>
+                                            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 italic mt-1">"{STAT_QUOTES[quoteIndex]}"</p>
                                         </div>
                                     </div>
                                     <button
                                         onClick={() => openLoginModal('login')}
-                                        className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl text-xs font-bold font-mono uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] hover:scale-105 shrink-0 flex items-center gap-1.5"
+                                        className="px-4 py-2 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl text-xs font-semibold font-mono uppercase tracking-wider transition-all hover:scale-[1.02] shrink-0 flex items-center gap-1.5 shadow-sm"
                                     >
                                         <LogIn size={13} /> Student Login
                                     </button>
                                 </div>
                             )}
 
-                            {/* 🔍 Search Query Active Banner */}
+                            {/* Search Query Active Banner */}
                             {searchTerm && (
-                                <div className="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
+                                <div className="flex items-center justify-between mb-5 pb-3 border-b border-zinc-200 dark:border-white/10 shrink-0">
                                     <div className="flex items-center gap-2">
-                                        <Search size={14} className="text-cyan-400" />
-                                        <p className="text-xs font-mono text-gray-300">
-                                            Found <span className="text-cyan-300 font-bold">{dashboardFiles.length}</span> resource{dashboardFiles.length === 1 ? '' : 's'} matching "<span className="text-white font-semibold">{searchTerm}</span>"
+                                        <Search size={14} className="text-zinc-950 dark:text-white" />
+                                        <p className="text-xs font-mono text-zinc-600 dark:text-zinc-300">
+                                            Found <span className="text-zinc-950 dark:text-white font-bold">{dashboardFiles.length}</span> resource{dashboardFiles.length === 1 ? '' : 's'} matching "<span className="text-zinc-950 dark:text-white font-semibold">{searchTerm}</span>"
                                         </p>
                                     </div>
                                     <button
                                         onClick={() => setSearchTerm("")}
-                                        className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 uppercase tracking-wider transition-colors hover:underline flex items-center gap-1"
+                                        className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white uppercase tracking-wider transition-colors hover:underline flex items-center gap-1"
                                     >
                                         <X size={12} /> Clear Filter
                                     </button>
                                 </div>
                             )}
 
-                            {/* 🔖 Library Filter Tabs & Catalog Counter */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                                <div className="flex items-center gap-1.5 p-1 bg-white/[0.03] backdrop-blur-md border border-white/10 rounded-xl">
+                            {/* Library Filter Tabs & Catalog Counter */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 shrink-0">
+                                <div className="flex items-center gap-1 p-1 glass-surface border border-[#c59b27]/25 dark:border-white/10 rounded-xl">
                                     <button
                                         onClick={() => setLibraryFilter('all')}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
                                             libraryFilter === 'all'
-                                                ? 'bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.2)]'
-                                                : 'text-gray-400 hover:text-white'
+                                                ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm'
+                                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                                         }`}
                                     >
                                         All Resources ({files.length})
@@ -2581,19 +2652,19 @@ export default function Home() {
                                         onClick={() => setLibraryFilter('bookmarks')}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                                             libraryFilter === 'bookmarks'
-                                                ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-                                                : 'text-gray-400 hover:text-white'
+                                                ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm'
+                                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                                         }`}
                                     >
-                                        <Star size={12} className={bookmarks.length > 0 ? "fill-amber-400 text-amber-400" : ""} />
+                                        <Star size={12} className={bookmarks.length > 0 ? "fill-current" : ""} />
                                         Bookmarks ({bookmarks.length})
                                     </button>
                                     <button
                                         onClick={() => setLibraryFilter('recent')}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                                             libraryFilter === 'recent'
-                                                ? 'bg-fuchsia-500/20 text-fuchsia-300 font-bold border border-fuchsia-500/30 shadow-[0_0_12px_rgba(217,70,239,0.2)]'
-                                                : 'text-gray-400 hover:text-white'
+                                                ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-sm'
+                                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                                         }`}
                                     >
                                         <Clock size={12} />
@@ -2601,22 +2672,22 @@ export default function Home() {
                                     </button>
                                 </div>
 
-                                <div className="text-xs font-mono text-gray-400 flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-2">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                     <span>Catalog: {currentUser ? files.length : totalFileCount} Documents</span>
                                 </div>
                             </div>
 
-                            {/* ⚡ Continue Studying (Recently Viewed Carousel) */}
+                            {/* Continue Studying (Recently Viewed Carousel) */}
                             {recentFilesList.length > 0 && libraryFilter === 'all' && !searchTerm && (
-                                <div className="mb-8">
+                                <div className="mb-8 shrink-0">
                                     <div className="flex items-center justify-between mb-3">
-                                        <h2 className="text-xs font-mono uppercase tracking-widest text-cyan-400 flex items-center gap-2">
+                                        <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-500 dark:text-zinc-400 flex items-center gap-2">
                                             <Clock size={13} /> Continue Studying (Recently Viewed)
                                         </h2>
                                         <button
                                             onClick={() => setLibraryFilter('recent')}
-                                            className="text-[11px] font-mono text-gray-400 hover:text-cyan-300 transition-colors"
+                                            className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
                                         >
                                             View all ({recentFilesList.length}) →
                                         </button>
@@ -2626,18 +2697,18 @@ export default function Home() {
                                             <div
                                                 key={`recent-${file.id}`}
                                                 onClick={() => handleSelectFile(file)}
-                                                className="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-cyan-500/30 transition-all cursor-pointer flex items-center gap-3 group"
+                                                className="p-3 rounded-xl glass-card border border-[#b8860b]/30 dark:border-white/22 hover:border-[#b8860b]/65 dark:hover:border-white/45 transition-all cursor-pointer flex items-center gap-3 group"
                                             >
-                                                <div className="w-10 h-12 bg-black/40 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                                                <div className="w-10 h-12 bg-zinc-100 dark:bg-black/40 rounded-lg overflow-hidden shrink-0 border border-zinc-200 dark:border-white/10">
                                                     <FileThumbnail url={file.pdf_url} fileTitle={file.title} />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="text-xs font-semibold text-white truncate group-hover:text-cyan-300 transition-colors">{file.title}</p>
-                                                    <p className="text-[10px] text-gray-400 font-mono mt-0.5 truncate">{file.course_code || 'General'}</p>
+                                                    <p className="text-xs font-semibold text-zinc-950 dark:text-white truncate">{file.title}</p>
+                                                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5 truncate">{file.course_code || 'General'}</p>
                                                 </div>
                                                 {!currentUser && !isGuestPreviewFile(file) && (
                                                     <span title="Login to Read" className="inline-flex items-center shrink-0">
-                                                        <Lock size={12} className="text-amber-400/80" />
+                                                        <Lock size={12} className="text-zinc-400 dark:text-zinc-500" />
                                                     </span>
                                                 )}
                                             </div>
@@ -2652,33 +2723,28 @@ export default function Home() {
                                         const isNew = isNewUpload(file.created_at);
                                         const isBookmarked = bookmarks.includes(file.id);
                                         return (
-                                        <motion.div 
-                                            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 34, scale: 0.975 }}
                                             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                                            viewport={{ once: true, amount: 0.1 }}
-                                            transition={{ 
-                                                type: "spring",
-                                                stiffness: 260,
-                                                damping: 22,
-                                                mass: 0.8,
-                                                delay: (index % 4) * 0.07
+                                            viewport={{ once: true, amount: 0.05, margin: "0px 0px -24px 0px" }}
+                                            transition={{
+                                                duration: 0.65,
+                                                ease: [0.16, 1, 0.3, 1],
+                                                delay: (index % 4) * 0.065
                                             }}
-                                            key={file.id} 
-                                            className={`group card-smooth bg-white/[0.04] backdrop-blur-md border ${searchTerm ? 'border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.15)] bg-white/[0.07]' : isNew ? 'border-cyan-500/40 shadow-[0_0_25px_rgba(6,182,212,0.15)] bg-gradient-to-b from-cyan-500/[0.07] to-white/[0.03]' : 'border-white/10 hover:border-white/30'} p-5 rounded-2xl flex flex-col gap-4 relative cursor-pointer overflow-hidden`} 
+                                            key={file.id}
+                                            className={`group card-smooth will-change-transform glass-card border ${searchTerm ? 'border-[#b8860b] dark:border-white/60' : isNew ? 'border-[#b8860b]/55 dark:border-white/40' : 'border-[#b8860b]/30 dark:border-white/22 hover:border-[#b8860b]/65 dark:hover:border-white/45'} p-5 rounded-2xl flex flex-col gap-4 relative cursor-pointer overflow-hidden`}
                                             onClick={() => handleSelectFile(file)}
                                         >
-                                            {/* Very subtle corners */}
-                                            <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-tl-sm z-20"></div>
-                                            <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-white/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-br-sm z-20"></div>
-
-                                            <div className="h-44 bg-black/20 rounded-xl mb-1 overflow-hidden relative border border-white/10 transition-colors">
+                                            <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                            <div className="h-44 bg-zinc-100 dark:bg-black/40 rounded-xl mb-1 overflow-hidden relative border border-zinc-200 dark:border-white/10 transition-colors">
                                                 <FileThumbnail url={file.pdf_url} fileTitle={file.title} />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-[#060913]/90 via-transparent to-transparent" />
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent dark:from-black/75" />
                                                 
                                                 {isNew && (
-                                                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#060913]/85 border border-cyan-400/50 backdrop-blur-md shadow-[0_0_15px_rgba(6,182,212,0.4)]" title="Uploaded within the last 72 hours">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-ping" />
-                                                        <span className="text-[10px] font-mono font-black text-cyan-200 tracking-wider uppercase">NEW</span>
+                                                    <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" title="Uploaded within the last 72 hours">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-white dark:bg-zinc-950 animate-ping" />
+                                                        <span className="text-[10px] font-mono font-bold tracking-wider uppercase">NEW</span>
                                                     </div>
                                                 )}
 
@@ -2691,23 +2757,23 @@ export default function Home() {
                                                         }}
                                                         className={`p-2 rounded-lg backdrop-blur-md border transition-all ${
                                                             isBookmarked
-                                                                ? 'bg-amber-500/25 border-amber-500/50 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.4)]'
-                                                                : 'bg-black/60 border-white/10 text-gray-300 hover:text-amber-300 hover:bg-black/80'
+                                                                ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm'
+                                                                : 'bg-white/85 dark:bg-black/65 border-zinc-200 dark:border-white/15 text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-black/85'
                                                         }`}
                                                         title={isBookmarked ? "Remove Bookmark" : "Save Bookmark"}
                                                     >
-                                                        <Star size={14} className={isBookmarked ? "fill-amber-400 text-amber-400" : ""} />
+                                                        <Star size={14} className={isBookmarked ? "fill-current" : ""} />
                                                     </button>
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleCopyShareLink(file.id, file.pdf_url);
                                                         }}
-                                                        className="p-2 rounded-lg bg-black/60 hover:bg-black/80 border border-white/10 text-gray-300 hover:text-cyan-300 backdrop-blur-md transition-all"
+                                                        className="p-2 rounded-lg bg-white/85 dark:bg-black/65 hover:bg-white dark:hover:bg-black/85 border border-zinc-200 dark:border-white/15 text-zinc-700 dark:text-zinc-200 backdrop-blur-md transition-all"
                                                         title="Copy Drive Link"
                                                     >
                                                         {copiedFileId === file.id ? (
-                                                            <Check size={14} className="text-emerald-400" />
+                                                            <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
                                                         ) : (
                                                             <Share2 size={14} />
                                                         )}
@@ -2717,32 +2783,32 @@ export default function Home() {
 
                                             <div className="flex items-start justify-between z-10">
                                                 <div className="flex-1 min-w-0">
-                                                    <h3 className="font-bold text-gray-100 text-[15px] truncate tracking-wide group-hover:text-white transition-colors">
+                                                    <h3 className="font-semibold text-zinc-950 dark:text-white text-[15px] truncate tracking-tight">
                                                         <HighlightText text={file.title} highlight={searchTerm} />
                                                     </h3>
-                                                    <p className="text-[11px] text-gray-400 mt-1 flex items-center gap-1 font-medium"><User size={12} /> {file.uploader || "Academic Roster"}</p>
+                                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1 font-medium"><User size={12} /> {file.uploader || "Academic Roster"}</p>
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     {currentUser?.role === 'admin' && allowFileEditing && (
                                                         <button
                                                             onClick={(e) => { e.stopPropagation(); openEditFileModal(file); }}
                                                             title="Edit / Replace file"
-                                                            className="text-gray-400 hover:text-cyan-300 transition p-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-cyan-500/20 backdrop-blur-md rounded-lg btn-smooth"
+                                                            className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition p-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-zinc-100 dark:hover:bg-white/10 rounded-lg btn-smooth"
                                                         >
                                                             <Pencil size={15} />
                                                         </button>
                                                     )}
                                                     {currentUser && allowFileDeletion && (currentUser.role === 'admin' || file.uploader === currentUser.name) && (
-                                                        <button onClick={(e) => { e.stopPropagation(); handleDeleteFile(file); }} title="Delete file" className="text-gray-500 hover:text-red-400 transition p-2 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 backdrop-blur-md rounded-lg btn-smooth"><Trash2 size={16} /></button>
+                                                        <button onClick={(e) => { e.stopPropagation(); handleDeleteFile(file); }} title="Delete file" className="text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition p-2 opacity-0 group-hover:opacity-100 hover:bg-rose-500/10 rounded-lg btn-smooth"><Trash2 size={16} /></button>
                                                     )}
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 mt-auto z-10">
-                                                <span className="text-[10px] bg-white/10 text-gray-200 px-2.5 py-1 rounded-md border border-white/10 truncate max-w-[50%] font-medium">{file.course_code}</span>
-                                                <span className="text-[10px] bg-white/10 text-gray-200 px-2.5 py-1 rounded-md border border-white/10 truncate max-w-[50%] font-medium">{file.category}</span>
+                                                <span className="text-[10px] bg-zinc-100 dark:bg-white/10 text-zinc-800 dark:text-zinc-200 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-white/10 truncate max-w-[50%] font-medium">{file.course_code}</span>
+                                                <span className="text-[10px] bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-white/10 truncate max-w-[50%] font-medium">{file.category}</span>
                                                 {!currentUser && !isGuestPreviewFile(file) && (
-                                                    <span className="ml-auto text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md flex items-center gap-1 font-mono font-medium shrink-0">
-                                                        <Lock size={10} /> Login to Read
+                                                    <span className="ml-auto text-[10px] bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 px-2 py-0.5 rounded-md flex items-center gap-1 font-mono font-medium shrink-0">
+                                                        <Lock size={10} /> Login
                                                     </span>
                                                 )}
                                             </div>
@@ -2750,71 +2816,70 @@ export default function Home() {
                                     );})}
                                 </div>
                             ) : (
-                                <div className="flex-1 flex flex-col items-center justify-center text-white/30 gap-4 mb-8 py-16">
-                                    <Grid size={56} className="text-white/10 drop-shadow-sm" />
+                                <div className="flex-1 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 gap-4 mb-8 py-16">
+                                    <Grid size={52} className="opacity-30" />
                                     <div className="text-center max-w-md">
                                         {libraryFilter === 'bookmarks' ? (
                                             <>
-                                                <p className="font-mono tracking-widest uppercase text-sm text-amber-300/80 mb-1">NO_BOOKMARKS_SAVED</p>
-                                                <p className="text-xs text-gray-400">Click the star button on any document card to bookmark it for fast retrieval.</p>
+                                                <p className="font-mono tracking-widest uppercase text-sm text-zinc-950 dark:text-white mb-1">NO_BOOKMARKS_SAVED</p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">Click the star button on any document card to bookmark it for fast retrieval.</p>
                                             </>
                                         ) : libraryFilter === 'recent' ? (
                                             <>
-                                                <p className="font-mono tracking-widest uppercase text-sm text-fuchsia-300/80 mb-1">NO_RECENT_DOCUMENTS</p>
-                                                <p className="text-xs text-gray-400">You haven't opened any materials recently. Select a course from the catalog to begin studying.</p>
+                                                <p className="font-mono tracking-widest uppercase text-sm text-zinc-950 dark:text-white mb-1">NO_RECENT_DOCUMENTS</p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">You haven't opened any materials recently. Select a course from the catalog to begin studying.</p>
                                             </>
                                         ) : searchTerm ? (
                                             <>
-                                                <p className="font-mono tracking-widest uppercase text-sm text-gray-400 mb-1">NO_SEARCH_MATCHES</p>
-                                                <p className="text-xs text-gray-400 mb-3">No resources matching "{searchTerm}".</p>
+                                                <p className="font-mono tracking-widest uppercase text-sm text-zinc-700 dark:text-zinc-300 mb-1">NO_SEARCH_MATCHES</p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">No resources matching "{searchTerm}".</p>
                                                 <button
                                                     onClick={() => setSearchTerm("")}
-                                                    className="text-xs font-mono text-cyan-400 hover:text-cyan-300 underline underline-offset-4 transition-colors"
+                                                    className="text-xs font-mono text-zinc-950 dark:text-white underline underline-offset-4 transition-colors"
                                                 >
                                                     Clear Search Filter
                                                 </button>
                                             </>
                                         ) : (
                                             <>
-                                                <p className="font-mono tracking-widest uppercase text-sm text-gray-400 mb-1">NO_DATA_FOUND</p>
-                                                <p className="text-xs text-gray-400">No resources available in the library yet.</p>
+                                                <p className="font-mono tracking-widest uppercase text-sm text-zinc-700 dark:text-zinc-300 mb-1">NO_DATA_FOUND</p>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400">No resources available in the library yet.</p>
                                             </>
                                         )}
                                     </div>
                                 </div>
                             )}
 
-                            {/* ✨ MINIMAL FOOTER LINK ✨ */}
-                            <div className="mt-auto pt-6 pb-4 w-full flex justify-center items-center">
+                            {/* Minimal Footer & Guest Unlock CTA */}
+                            <div className="mt-auto pt-6 pb-4 w-full flex justify-center items-center shrink-0">
                                 <div className="flex flex-col items-center gap-5 w-full">
                                     {!currentUser && (
-                                        <div className="w-full max-w-2xl bg-gradient-to-br from-white/[0.06] via-white/[0.03] to-cyan-500/[0.06] backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_16px_45px_rgba(0,0,0,0.45)] p-5 sm:p-6 relative overflow-hidden">
-                                            <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-                                            <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none" />
+                                        <div className="w-full max-w-2xl glass-modal border border-[#c59b27]/30 dark:border-white/10 rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+                                            <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
                                             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                                 <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                                                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.2)] shrink-0">
-                                                        <Lock size={19} />
+                                                    <div className="w-11 h-11 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/45 dark:border-transparent flex items-center justify-center shrink-0 shadow-sm">
+                                                        <Lock size={18} className="text-[#e5be5c] dark:text-zinc-950" />
                                                     </div>
                                                     <div className="min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <h3 className="text-sm sm:text-[15px] font-bold text-white tracking-tight">
+                                                            <h3 className="text-sm sm:text-[15px] font-semibold text-zinc-950 dark:text-white tracking-tight">
                                                                 Unlock Full Academic Library
                                                             </h3>
                                                             {totalFileCount > files.length && (
-                                                                <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-[10px] font-semibold whitespace-nowrap">
+                                                                <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 font-mono text-[10px] font-semibold whitespace-nowrap">
                                                                     +{Math.max(0, totalFileCount - files.length)} more files
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <p className="text-xs text-gray-400 mt-1 leading-relaxed">
+                                                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                                                             Sign in with your Student ID to access all lecture notes, hand notes, assignments, and AI study tools.
                                                         </p>
                                                     </div>
                                                 </div>
                                                 <button
                                                     onClick={() => openLoginModal('login')}
-                                                    className="group shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold tracking-wide shadow-[0_6px_24px_rgba(6,182,212,0.3)] hover:shadow-[0_8px_28px_rgba(6,182,212,0.45)] transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                                                    className="group shrink-0 px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 text-xs font-semibold tracking-wide shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                                                 >
                                                     <LogIn size={14} />
                                                     <span>Sign In to Unlock</span>
@@ -2828,15 +2893,15 @@ export default function Home() {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         title="View Munif's GitHub Profile"
-                                        className="group flex items-center gap-2 px-4 py-1.5 bg-white/5 hover:bg-white/10 active:scale-95 backdrop-blur-xl border border-white/10 hover:border-cyan-400/40 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.1)] hover:shadow-[0_0_20px_rgba(6,182,212,0.25)] transition-all duration-300 cursor-pointer no-underline"
+                                        className="group flex items-center gap-2 px-4 py-1.5 glass-card border border-[#c59b27]/25 dark:border-white/10 hover:border-[#b8860b]/60 dark:hover:border-white/30 active:scale-95 rounded-full transition-all duration-300 cursor-pointer no-underline"
                                     >
-                                        <Github size={12} className="text-gray-400 group-hover:text-cyan-400 transition-colors" />
-                                        <span className="text-[10px] font-medium tracking-widest text-gray-400 group-hover:text-gray-300 uppercase transition-colors">
+                                        <Github size={12} className="text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors" />
+                                        <span className="text-[10px] font-medium tracking-widest text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 uppercase transition-colors">
                                             Developed By
                                         </span>
-                                        <span className="text-[10px] font-black tracking-widest text-white group-hover:text-cyan-300 uppercase transition-colors flex items-center gap-1">
+                                        <span className="text-[10px] font-bold tracking-widest text-zinc-950 dark:text-white uppercase transition-colors flex items-center gap-1">
                                             MUNIF
-                                            <ExternalLink size={10} className="text-gray-500 group-hover:text-cyan-400 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
+                                            <ExternalLink size={10} className="text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all" />
                                         </span>
                                     </a>
                                 </div>
@@ -2848,25 +2913,28 @@ export default function Home() {
             </div>
 
             <AnimatePresence>
-                {/* ✨ FROSTED AUTH MODAL ✨ */}
+                {/* AUTH MODAL */}
                 {showAdminModal && (
                     <motion.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-md z-[60] flex items-center justify-center p-4"
+                        className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4"
                     >
                         <motion.div 
-                            initial={{ scale: 0.95, y: 20, opacity: 0 }}
+                            initial={{ scale: 0.96, y: 16, opacity: 0 }}
                             animate={{ scale: 1, y: 0, opacity: 1 }}
-                            exit={{ scale: 0.95, y: 20, opacity: 0 }}
+                            exit={{ scale: 0.96, y: 16, opacity: 0 }}
                             transition={{ type: "spring", damping: 25, stiffness: 300 }}
                             className="relative w-full max-w-sm"
                         >
-                            <div className="relative bg-white/[0.05] backdrop-blur-3xl border border-white/20 p-8 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-center overflow-hidden">
-                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
+                            <div className="relative glass-modal border border-[#c59b27]/30 dark:border-white/15 p-8 rounded-3xl text-center overflow-hidden">
+                                <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
+                                <div className="flex justify-center mb-4">
+                                    <BrandLogo compact />
+                                </div>
 
-                                <h3 className="text-xl font-black mb-6 tracking-widest text-white uppercase drop-shadow-md">
+                                <h3 className="text-lg font-bold mb-6 tracking-wide text-zinc-950 dark:text-white uppercase">
                                     {authMode === 'login' ? 'System Login' 
                                         : authMode === 'register' ? 'Register Account' 
                                         : authMode === 'forgot_password' ? 'Reset Request' 
@@ -2878,36 +2946,36 @@ export default function Home() {
                                     <div className="space-y-4 mb-6">
                                         {(authMode === 'login' || authMode === 'register' || authMode === 'forgot_password' || authMode === 'reset_password') && (
                                             <div className="relative">
-                                                <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
-                                                <input type="text" placeholder="STUDENT ID" className="w-full bg-black/20 border border-white/10 pl-9 pr-3 py-3 rounded-xl text-white font-medium text-sm outline-none focus:border-white/30 focus:bg-black/30 transition-all uppercase placeholder-white/30" value={authForm.id} onChange={(e) => setAuthForm({ ...authForm, id: e.target.value.toUpperCase() })} disabled={isAuthLoading || authMode === 'reset_password'} />
+                                                <Lock size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+                                                <input type="text" placeholder="STUDENT ID" className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 pl-9 pr-3 py-3 rounded-xl text-zinc-950 dark:text-white font-medium text-sm outline-none focus:border-zinc-950 dark:focus:border-white/40 transition-all uppercase placeholder-zinc-400 dark:placeholder-zinc-600" value={authForm.id} onChange={(e) => setAuthForm({ ...authForm, id: e.target.value.toUpperCase() })} disabled={isAuthLoading || authMode === 'reset_password'} />
                                             </div>
                                         )}
 
                                         {authMode === 'register' && (
                                             <div className="relative">
-                                                <input type="email" placeholder="EMAIL ADDRESS" className="w-full bg-black/20 border border-white/10 px-3 py-3 rounded-xl text-white font-medium text-sm outline-none focus:border-white/30 focus:bg-black/30 transition-all placeholder-white/30" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} disabled={isAuthLoading} />
+                                                <input type="email" placeholder="EMAIL ADDRESS" className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 px-3.5 py-3 rounded-xl text-zinc-950 dark:text-white font-medium text-sm outline-none focus:border-zinc-950 dark:focus:border-white/40 transition-all placeholder-zinc-400 dark:placeholder-zinc-600" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} disabled={isAuthLoading} />
                                             </div>
                                         )}
 
                                         {(authMode === 'login' || authMode === 'register') && (
                                             <div className="relative">
-                                                <input type="password" placeholder="PASSWORD" className="w-full bg-black/20 border border-white/10 px-3 py-3 rounded-xl text-white font-medium text-sm outline-none focus:border-white/30 focus:bg-black/30 transition-all placeholder-white/30" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} disabled={isAuthLoading} />
+                                                <input type="password" placeholder="PASSWORD" className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 px-3.5 py-3 rounded-xl text-zinc-950 dark:text-white font-medium text-sm outline-none focus:border-zinc-950 dark:focus:border-white/40 transition-all placeholder-zinc-400 dark:placeholder-zinc-600" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} disabled={isAuthLoading} />
                                             </div>
                                         )}
 
                                         {authMode === 'admin_otp' && (
                                             <div className="space-y-3.5 text-center">
-                                                <div className="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                                                <div className="w-12 h-12 mx-auto rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shadow-sm">
                                                     <ShieldCheck size={24} />
                                                 </div>
                                                 <div>
-                                                    <h4 className="text-white font-bold text-sm tracking-wide">New Device Detected</h4>
-                                                    <p className="text-[11px] text-gray-300 mt-1 leading-relaxed">
+                                                    <h4 className="text-zinc-950 dark:text-white font-bold text-sm tracking-wide">New Device Detected</h4>
+                                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
                                                         Enter the 6-digit verification code sent to <br/>
-                                                        <span className="text-cyan-400 font-mono font-semibold">{adminOtpEmail || 'admin email'}</span>
+                                                        <span className="text-zinc-950 dark:text-white font-mono font-semibold">{adminOtpEmail || 'admin email'}</span>
                                                     </p>
                                                 </div>
-                                                <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2.5 text-[10px] text-emerald-300 leading-normal text-left">
+                                                <div className="bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-xl p-2.5 text-[10px] text-zinc-600 dark:text-zinc-300 leading-normal text-left">
                                                     🔒 <strong>Device Binding:</strong> Once verified, this device is automatically trusted. Future logins from this browser will not require an OTP.
                                                 </div>
                                                 <div className="relative">
@@ -2916,7 +2984,7 @@ export default function Home() {
                                                         placeholder="000000" 
                                                         maxLength={6}
                                                         autoFocus
-                                                        className="w-full bg-black/40 border border-cyan-500/40 px-3 py-3 rounded-xl text-white font-mono font-bold text-xl tracking-[0.4em] outline-none focus:border-cyan-400 focus:bg-black/60 transition-all text-center placeholder-white/20" 
+                                                        className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-300 dark:border-white/25 px-3 py-3 rounded-xl text-zinc-950 dark:text-white font-mono font-bold text-xl tracking-[0.4em] outline-none focus:border-zinc-950 dark:focus:border-white transition-all text-center placeholder-zinc-300 dark:placeholder-zinc-700" 
                                                         value={authForm.otp} 
                                                         onChange={(e) => setAuthForm({ ...authForm, otp: e.target.value.replace(/\D/g, '') })} 
                                                         disabled={isAuthLoading} 
@@ -2927,48 +2995,48 @@ export default function Home() {
                                                         type="button"
                                                         onClick={handleResendAdminOtp}
                                                         disabled={isAuthLoading || resendCooldown > 0}
-                                                        className="text-cyan-400 hover:text-cyan-300 disabled:opacity-50 transition-colors font-medium cursor-pointer"
+                                                        className="text-zinc-950 dark:text-white hover:underline disabled:opacity-50 transition-colors font-medium cursor-pointer"
                                                     >
                                                         {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Code"}
                                                     </button>
-                                                    <span className="text-gray-500 font-mono text-[10px]">Expires in 10m</span>
+                                                    <span className="text-zinc-400 font-mono text-[10px]">Expires in 10m</span>
                                                 </div>
                                             </div>
                                         )}
 
                                         {authMode === 'reset_password' && (
                                             <>
-                                                <p className="text-[11px] text-white/90 font-medium bg-white/10 border border-white/20 p-2 rounded-xl text-center leading-relaxed">
-                                                    OTP Sent! ⚠️ Check your <strong className="text-white font-bold">SPAM / JUNK</strong> folder if you don't see it.
+                                                <p className="text-[11px] text-zinc-700 dark:text-zinc-300 font-medium bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 p-2.5 rounded-xl text-center leading-relaxed">
+                                                    OTP Sent! Check your <strong>SPAM / JUNK</strong> folder if you don't see it.
                                                 </p>
                                                 <div className="relative">
-                                                    <input type="text" placeholder="6-DIGIT OTP" className="w-full bg-black/20 border border-white/10 px-3 py-3 rounded-xl text-white font-medium text-sm outline-none focus:border-white/30 focus:bg-black/30 transition-all uppercase tracking-widest text-center placeholder-white/30" value={authForm.otp} onChange={(e) => setAuthForm({ ...authForm, otp: e.target.value })} disabled={isAuthLoading} />
+                                                    <input type="text" placeholder="6-DIGIT OTP" className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 px-3 py-3 rounded-xl text-zinc-950 dark:text-white font-medium text-sm outline-none focus:border-zinc-950 dark:focus:border-white/40 transition-all uppercase tracking-widest text-center placeholder-zinc-400 dark:placeholder-zinc-600" value={authForm.otp} onChange={(e) => setAuthForm({ ...authForm, otp: e.target.value })} disabled={isAuthLoading} />
                                                 </div>
                                                 <div className="relative">
-                                                    <input type="password" placeholder="NEW PASSWORD" className="w-full bg-black/20 border border-white/10 px-3 py-3 rounded-xl text-white font-medium text-sm outline-none focus:border-white/30 focus:bg-black/30 transition-all placeholder-white/30" value={authForm.newPassword} onChange={(e) => setAuthForm({ ...authForm, newPassword: e.target.value })} disabled={isAuthLoading} />
+                                                    <input type="password" placeholder="NEW PASSWORD" className="w-full bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-white/10 px-3 py-3 rounded-xl text-zinc-950 dark:text-white font-medium text-sm outline-none focus:border-zinc-950 dark:focus:border-white/40 transition-all placeholder-zinc-400 dark:placeholder-zinc-600" value={authForm.newPassword} onChange={(e) => setAuthForm({ ...authForm, newPassword: e.target.value })} disabled={isAuthLoading} />
                                                 </div>
                                             </>
                                         )}
                                     </div>
 
                                     <div className="flex gap-3 mb-4">
-                                        <button type="button" onClick={() => { setShowAdminModal(false); setAuthMode('login'); setAdminOtpEmail(""); }} disabled={isAuthLoading} className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white transition-colors text-xs font-bold tracking-wider uppercase border border-white/10">Abort</button>
-                                        <button type="submit" disabled={isAuthLoading} className="flex-1 flex justify-center items-center py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white transition text-xs font-bold tracking-wider border border-white/20 shadow-sm uppercase">
+                                        <button type="button" onClick={() => { setShowAdminModal(false); setAuthMode('login'); setAdminOtpEmail(""); }} disabled={isAuthLoading} className="flex-1 py-3 rounded-xl bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 text-zinc-800 dark:text-white transition-colors text-xs font-semibold tracking-wider uppercase border border-zinc-200 dark:border-white/10">Abort</button>
+                                        <button type="submit" disabled={isAuthLoading} className="flex-1 flex justify-center items-center py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 transition text-xs font-semibold tracking-wider shadow-sm uppercase">
                                             {isAuthLoading ? <Loader2 size={16} className="animate-spin" /> : (authMode === 'admin_otp' ? "Verify & Bind" : "Execute")}
                                         </button>
                                     </div>
                                 </form>
 
-                                <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-white/10">
+                                <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-zinc-200 dark:border-white/10">
                                     {authMode === 'admin_otp' ? (
-                                        <button onClick={() => { setAuthMode('login'); setAdminOtpEmail(""); setAuthForm({ id: "", email: "", password: "", otp: "", newPassword: "" }); }} className="text-[10px] text-gray-400 hover:text-white uppercase tracking-widest font-medium transition-colors">Back to Login</button>
+                                        <button onClick={() => { setAuthMode('login'); setAdminOtpEmail(""); setAuthForm({ id: "", email: "", password: "", otp: "", newPassword: "" }); }} className="text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white uppercase tracking-widest font-medium transition-colors">Back to Login</button>
                                     ) : authMode === 'login' ? (
                                         <>
-                                            <button onClick={() => setAuthMode('register')} className="w-full py-3 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-bold uppercase tracking-widest shadow-sm transition-all">Create New Account</button>
-                                            <button onClick={() => setAuthMode('forgot_password')} className="text-[10px] text-gray-400 hover:text-white uppercase tracking-widest font-medium mt-1 transition-colors">Forgot Password?</button>
+                                            <button onClick={() => setAuthMode('register')} className="w-full py-3 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-950 dark:text-white text-xs font-semibold uppercase tracking-widest transition-all">Create New Account</button>
+                                            <button onClick={() => setAuthMode('forgot_password')} className="text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white uppercase tracking-widest font-medium mt-1 transition-colors">Forgot Password?</button>
                                         </>
                                     ) : (
-                                        <button onClick={() => setAuthMode('login')} className="text-[10px] text-gray-400 hover:text-white uppercase tracking-widest font-medium transition-colors">Back to Login</button>
+                                        <button onClick={() => setAuthMode('login')} className="text-[10px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white uppercase tracking-widest font-medium transition-colors">Back to Login</button>
                                     )}
                                 </div>
                             </div>
@@ -2982,32 +3050,30 @@ export default function Home() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/80 backdrop-blur-md z-[75] flex items-center justify-center p-2 sm:p-4 md:p-6"
+                        className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md z-[75] flex items-center justify-center p-2 sm:p-4 md:p-6"
                     >
                         <motion.div 
                             initial={{ scale: 0.95, y: 15, opacity: 0 }}
                             animate={{ scale: 1, y: 0, opacity: 1 }}
                             exit={{ scale: 0.95, y: 15, opacity: 0 }}
                             transition={{ type: "spring", damping: 26, stiffness: 320 }}
-                            className="relative w-full max-w-5xl h-[94dvh] sm:h-[88vh] flex flex-col bg-[#09090d]/98 border border-white/15 rounded-2xl sm:rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.9)] backdrop-blur-3xl overflow-hidden"
+                            className="relative w-full max-w-5xl h-[94dvh] sm:h-[88vh] flex flex-col glass-modal border border-[#c59b27]/25 dark:border-white/15 rounded-2xl sm:rounded-3xl overflow-hidden"
                         >
-                            {/* Neon accent line at top */}
-                            <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-cyan-400"></div>
-
+                            <div className="gold-hairline h-[1.5px] w-full shrink-0" />
                             {/* Header (fixed at top of modal) */}
-                            <div className="p-3.5 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3 bg-white/[0.02] shrink-0">
+                            <div className="p-3.5 sm:p-5 border-b border-[#c59b27]/15 dark:border-white/10 flex items-center justify-between gap-3 bg-white/40 dark:bg-[#111114] shrink-0">
                                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.25)] shrink-0">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0">
                                         <BarChart2 size={18} className="sm:w-5 sm:h-5" />
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="text-sm sm:text-base font-black text-white tracking-wide truncate">
+                                            <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white tracking-tight truncate">
                                                 Traffic & Analytics
                                             </h3>
-                                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono uppercase tracking-wider">Live DB</span>
+                                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[9px] font-mono uppercase tracking-wider">Live DB</span>
                                         </div>
-                                        <p className="text-[10px] sm:text-xs text-gray-400 font-mono truncate hidden xs:block">Individual student website opens & activity</p>
+                                        <p className="text-[10px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-mono truncate hidden xs:block">Individual student website opens & activity</p>
                                     </div>
                                 </div>
 
@@ -3019,15 +3085,13 @@ export default function Home() {
                                         title={allowFileEditing ? "Edit Mode is ACTIVE. Click to lock editing." : "Edit Mode is LOCKED. Click to enable editing & replacing files."}
                                         className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-mono font-bold transition-all border ${
                                             allowFileEditing
-                                                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:bg-amber-500/30'
-                                                : 'bg-white/5 border-white/15 text-gray-300 hover:bg-white/10'
+                                                ? 'bg-zinc-950 border-zinc-950 text-white dark:bg-white dark:border-white dark:text-zinc-950'
+                                                : 'bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:bg-white/5 dark:border-white/15 dark:text-zinc-300 dark:hover:bg-white/10'
                                         }`}
                                     >
-                                        <Pencil size={13} className={allowFileEditing ? "text-amber-400" : "text-gray-400"} />
+                                        <Pencil size={13} />
                                         <span className="hidden sm:inline">Edit:</span>
-                                        <span className={allowFileEditing ? "text-amber-300 uppercase" : "text-gray-300 uppercase"}>
-                                            {allowFileEditing ? 'ON' : 'OFF'}
-                                        </span>
+                                        <span className="uppercase">{allowFileEditing ? 'ON' : 'OFF'}</span>
                                     </button>
 
                                     {/* 🛡️ Super Admin File Deletion Toggle Button */}
@@ -3037,21 +3101,21 @@ export default function Home() {
                                         title={allowFileDeletion ? "File Deletion is ACTIVE. Click to lock deletion." : "File Deletion is LOCKED. Click to enable file deletion."}
                                         className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-mono font-bold transition-all border ${
                                             allowFileDeletion
-                                                ? 'bg-red-500/20 border-red-500/50 text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.3)] hover:bg-red-500/30'
-                                                : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/20'
+                                                ? 'bg-rose-600 border-rose-600 text-white hover:bg-rose-700'
+                                                : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20'
                                         }`}
                                     >
                                         {allowFileDeletion ? (
                                             <>
-                                                <Trash2 size={13} className="text-red-400 animate-pulse" />
+                                                <Trash2 size={13} className="animate-pulse" />
                                                 <span className="hidden sm:inline">Delete:</span>
-                                                <span className="text-red-300 uppercase">ON</span>
+                                                <span className="uppercase">ON</span>
                                             </>
                                         ) : (
                                             <>
-                                                <ShieldCheck size={13} className="text-emerald-400" />
+                                                <ShieldCheck size={13} />
                                                 <span className="hidden sm:inline">Delete:</span>
-                                                <span className="text-emerald-400 uppercase">OFF</span>
+                                                <span className="uppercase">OFF</span>
                                             </>
                                         )}
                                     </button>
@@ -3060,21 +3124,21 @@ export default function Home() {
                                         onClick={fetchTrafficAnalytics}
                                         disabled={isTrafficLoading}
                                         title="Refresh Data"
-                                        className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all disabled:opacity-50"
+                                        className="p-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-600 hover:text-zinc-950 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-zinc-300 dark:hover:text-white transition-all disabled:opacity-50"
                                     >
-                                        <RefreshCw size={14} className={isTrafficLoading ? "animate-spin text-cyan-400" : ""} />
+                                        <RefreshCw size={14} className={isTrafficLoading ? "animate-spin" : ""} />
                                     </button>
                                     <button
                                         onClick={exportTrafficCsv}
                                         title="Download CSV Report"
-                                        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white text-[11px] sm:text-xs font-mono transition-all"
+                                        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-600 hover:text-zinc-950 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-zinc-300 dark:hover:text-white text-[11px] sm:text-xs font-mono transition-all"
                                     >
                                         <Download size={13} />
                                         <span className="hidden sm:inline">CSV</span>
                                     </button>
                                     <button
                                         onClick={() => setShowTrafficModal(false)}
-                                        className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white transition-all"
+                                        className="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-500 hover:text-zinc-950 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/10 dark:text-zinc-400 dark:hover:text-white transition-all"
                                     >
                                         <X size={16} />
                                     </button>
@@ -3082,13 +3146,13 @@ export default function Home() {
                             </div>
 
                             {/* 🔀 Admin Subsystem Tabs */}
-                            <div className="flex items-center gap-2 px-3 sm:px-6 pt-3 border-b border-white/10 bg-black/20 shrink-0">
+                            <div className="flex items-center gap-2 px-3 sm:px-6 pt-3 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-[#111114]/60 shrink-0">
                                 <button
                                     onClick={() => setAdminActiveTab('analytics')}
                                     className={`pb-2.5 px-3 text-xs font-mono uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all ${
                                         adminActiveTab === 'analytics'
-                                            ? 'border-cyan-400 text-cyan-300 font-bold'
-                                            : 'border-transparent text-gray-400 hover:text-white'
+                                            ? 'border-zinc-950 text-zinc-950 dark:border-white dark:text-white font-bold'
+                                            : 'border-transparent text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                                     }`}
                                 >
                                     <Activity size={13} /> Traffic & Analytics
@@ -3097,8 +3161,8 @@ export default function Home() {
                                     onClick={() => setAdminActiveTab('roster')}
                                     className={`pb-2.5 px-3 text-xs font-mono uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all ${
                                         adminActiveTab === 'roster'
-                                            ? 'border-emerald-400 text-emerald-300 font-bold'
-                                            : 'border-transparent text-gray-400 hover:text-white'
+                                            ? 'border-zinc-950 text-zinc-950 dark:border-white dark:text-white font-bold'
+                                            : 'border-transparent text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                                     }`}
                                 >
                                     <Users size={13} /> Student Roster & CSV Import ({trafficData?.students?.length || 0})
@@ -3112,29 +3176,29 @@ export default function Home() {
                                         {/* Edit Mode Control Banner */}
                                         <div className={`p-3 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                             allowFileEditing
-                                                ? 'bg-amber-500/10 border-amber-500/30'
-                                                : 'bg-white/[0.03] border-white/10'
+                                                ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white'
+                                                : 'bg-zinc-50 border-zinc-200 dark:bg-[#141418] dark:border-white/10'
                                         }`}>
                                             <div className="flex items-center gap-2.5">
                                                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                                                     allowFileEditing
-                                                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                                                        : 'bg-white/5 border-white/15 text-gray-400'
+                                                        ? 'bg-white/15 border-white/20 text-white dark:bg-zinc-950/10 dark:border-zinc-950/20 dark:text-zinc-950'
+                                                        : 'bg-white border-zinc-200 text-zinc-600 dark:bg-white/5 dark:border-white/15 dark:text-zinc-400'
                                                 }`}>
                                                     <Pencil size={15} />
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="text-xs font-bold text-white tracking-wide">File Edit Mode</span>
+                                                        <span className={`text-xs font-bold tracking-wide ${allowFileEditing ? 'text-white dark:text-zinc-950' : 'text-zinc-950 dark:text-white'}`}>File Edit Mode</span>
                                                         <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${
                                                             allowFileEditing
-                                                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold'
-                                                                : 'bg-white/5 text-gray-400 border-white/15 font-medium'
+                                                                ? 'bg-white/20 text-white border-white/30 dark:bg-zinc-950/10 dark:text-zinc-950 dark:border-zinc-950/20 font-bold'
+                                                                : 'bg-white text-zinc-500 border-zinc-200 dark:bg-white/5 dark:text-zinc-400 dark:border-white/15 font-medium'
                                                         }`}>
                                                             {allowFileEditing ? '● Enabled' : '● Locked'}
                                                         </span>
                                                     </div>
-                                                    <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                                    <p className={`text-[10px] font-mono mt-0.5 ${allowFileEditing ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'}`}>
                                                         {allowFileEditing
                                                             ? 'Edit & replace icons are visible across files.'
                                                             : 'Turn ON to show edit & Drive replace buttons.'}
@@ -3146,8 +3210,8 @@ export default function Home() {
                                                 onClick={handleToggleFileEditing}
                                                 className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition-all shrink-0 border flex items-center justify-center gap-1.5 ${
                                                     allowFileEditing
-                                                        ? 'bg-amber-500 hover:bg-amber-400 text-black border-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
-                                                        : 'bg-white/10 hover:bg-white/15 text-gray-200 border-white/15'
+                                                        ? 'bg-white text-zinc-950 hover:bg-zinc-200 border-white dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-800 dark:border-zinc-950'
+                                                        : 'bg-zinc-950 text-white hover:bg-zinc-800 border-zinc-950 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 dark:border-white'
                                                 }`}
                                             >
                                                 {allowFileEditing ? 'Lock Edit' : 'Turn ON Edit'}
@@ -3157,29 +3221,29 @@ export default function Home() {
                                         {/* File Deletion Control Banner */}
                                         <div className={`p-3 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                             allowFileDeletion
-                                                ? 'bg-red-500/10 border-red-500/30'
+                                                ? 'bg-rose-500/10 border-rose-500/30'
                                                 : 'bg-emerald-500/5 border-emerald-500/20'
                                         }`}>
                                             <div className="flex items-center gap-2.5">
                                                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                                                     allowFileDeletion
-                                                        ? 'bg-red-500/20 border-red-500/40 text-red-300'
-                                                        : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                                                        ? 'bg-rose-500/20 border-rose-500/40 text-rose-600 dark:text-rose-300'
+                                                        : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                                                 }`}>
                                                     {allowFileDeletion ? <Trash2 size={15} /> : <ShieldCheck size={15} />}
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="text-xs font-bold text-white tracking-wide">File Deletion System</span>
+                                                        <span className="text-xs font-bold text-zinc-950 dark:text-white tracking-wide">File Deletion System</span>
                                                         <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${
                                                             allowFileDeletion
-                                                                ? 'bg-red-500/20 text-red-300 border-red-500/40 font-bold'
-                                                                : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 font-medium'
+                                                                ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40 font-bold'
+                                                                : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium'
                                                         }`}>
                                                             {allowFileDeletion ? '● Enabled' : '● Protected'}
                                                         </span>
                                                     </div>
-                                                    <p className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
                                                         {allowFileDeletion
                                                             ? 'Delete icons are active on hover. Click to lock.'
                                                             : 'Delete icons hidden. Turn ON to enable deleting.'}
@@ -3191,8 +3255,8 @@ export default function Home() {
                                                 onClick={handleToggleFileDeletion}
                                                 className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition-all shrink-0 border flex items-center justify-center gap-1.5 ${
                                                     allowFileDeletion
-                                                        ? 'bg-red-500 hover:bg-red-600 text-white border-red-400 shadow-[0_0_15px_rgba(239,68,68,0.4)]'
-                                                        : 'bg-white/10 hover:bg-white/15 text-gray-200 border-white/15'
+                                                        ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-500'
+                                                        : 'bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-white/10 dark:hover:bg-white/15 dark:text-zinc-200 dark:border-white/15'
                                                 }`}
                                             >
                                                 {allowFileDeletion ? 'Lock Delete' : 'Turn ON Delete'}
@@ -3201,53 +3265,53 @@ export default function Home() {
                                     </div>
                                 {/* 4 Summary Cards + Device Analytics */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-mono uppercase text-gray-400">Total Opens</span>
-                                            <Eye size={12} className="text-cyan-400" />
+                                            <span className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Total Opens</span>
+                                            <Eye size={12} className="text-zinc-500 dark:text-zinc-400" />
                                         </div>
-                                        <p className="text-xl sm:text-2xl font-black text-white font-mono drop-shadow-[0_0_12px_rgba(6,182,212,0.4)] mt-1">
+                                        <p className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white font-mono mt-1">
                                             {trafficData?.summary?.totalTraffic ?? 0}
                                         </p>
                                     </div>
 
-                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-mono uppercase text-gray-400">Total Logins</span>
-                                            <Unlock size={12} className="text-fuchsia-400" />
+                                            <span className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Total Logins</span>
+                                            <Unlock size={12} className="text-zinc-500 dark:text-zinc-400" />
                                         </div>
-                                        <p className="text-xl sm:text-2xl font-black text-white font-mono drop-shadow-[0_0_12px_rgba(217,70,239,0.4)] mt-1">
+                                        <p className="text-xl sm:text-2xl font-black text-zinc-950 dark:text-white font-mono mt-1">
                                             {trafficData?.summary?.totalLogins ?? 0}
                                         </p>
                                     </div>
 
-                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-mono uppercase text-gray-400">Device Traffic</span>
+                                            <span className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Device Traffic</span>
                                             <span className="text-[11px]">📱 / 💻</span>
                                         </div>
                                         <div className="mt-1 flex items-baseline gap-2">
-                                            <span className="text-xs sm:text-sm font-bold text-cyan-300 font-mono">
+                                            <span className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white font-mono">
                                                 📱 {trafficData?.summary?.deviceBreakdown?.mobilePercent ?? 0}%
                                             </span>
-                                            <span className="text-xs sm:text-sm font-bold text-gray-300 font-mono">
+                                            <span className="text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400 font-mono">
                                                 💻 {trafficData?.summary?.deviceBreakdown?.desktopPercent ?? 0}%
                                             </span>
                                         </div>
-                                        <p className="text-[9px] text-gray-400 font-mono truncate">
+                                        <p className="text-[9px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
                                             Top OS: {trafficData?.summary?.deviceBreakdown?.topOs || 'N/A'}{trafficData?.summary?.deviceBreakdown?.totalSessions ? ` (${trafficData.summary.deviceBreakdown.totalSessions} visits)` : ''}
                                         </p>
                                     </div>
 
-                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                    <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-mono uppercase text-gray-400">Top Active</span>
-                                            <Activity size={12} className="text-amber-400" />
+                                            <span className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Top Active</span>
+                                            <Activity size={12} className="text-zinc-500 dark:text-zinc-400" />
                                         </div>
-                                        <p className="text-xs sm:text-sm font-bold text-white truncate mt-1">
+                                        <p className="text-xs sm:text-sm font-bold text-zinc-950 dark:text-white truncate mt-1">
                                             {trafficData?.summary?.mostActive?.name || 'N/A'}
                                         </p>
-                                        <p className="text-[9px] text-amber-400/80 font-mono">
+                                        <p className="text-[9px] text-zinc-500 dark:text-zinc-400 font-mono">
                                             {trafficData?.summary?.mostActive ? `${trafficData.summary.mostActive.traffic_count || 0} opens` : 'No data'}
                                         </p>
                                     </div>
@@ -3256,22 +3320,22 @@ export default function Home() {
                                 {/* Controls: Search & Sort Pills */}
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                                     <div className="relative flex-1">
-                                        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                                        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
                                         <input
                                             value={trafficSearch}
                                             onChange={(e) => setTrafficSearch(e.target.value)}
                                             placeholder="Search student ID, name, or email..."
-                                            className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-xl pl-8 pr-7 py-1.5 sm:py-2 text-xs text-gray-200 outline-none font-mono placeholder-gray-600 transition-colors"
+                                            className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl pl-8 pr-7 py-1.5 sm:py-2 text-xs text-zinc-950 dark:text-white outline-none font-mono placeholder-zinc-400 dark:placeholder-zinc-600 transition-colors"
                                         />
                                         {trafficSearch && (
-                                            <button onClick={() => setTrafficSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white">
+                                            <button onClick={() => setTrafficSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-950 dark:hover:text-white">
                                                 <X size={12} />
                                             </button>
                                         )}
                                     </div>
 
                                     <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 custom-scrollbar">
-                                        <span className="text-[10px] font-mono text-gray-500 uppercase mr-1 hidden sm:inline shrink-0">Sort:</span>
+                                        <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase mr-1 hidden sm:inline shrink-0">Sort:</span>
                                         {[
                                             { id: 'traffic', label: 'Opens' },
                                             { id: 'logins', label: 'Logins' },
@@ -3281,7 +3345,7 @@ export default function Home() {
                                             <button
                                                 key={tab.id}
                                                 onClick={() => setTrafficSort(tab.id as any)}
-                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all shrink-0 ${trafficSort === tab.id ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold' : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
+                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all shrink-0 ${trafficSort === tab.id ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-bold' : 'text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 border border-transparent'}`}
                                             >
                                                 {tab.label}
                                             </button>
@@ -3315,8 +3379,8 @@ export default function Home() {
 
                                     if (isTrafficLoading && sorted.length === 0) {
                                         return (
-                                            <div className="py-16 text-center text-gray-400 font-mono flex items-center justify-center gap-2">
-                                                <Loader2 size={16} className="animate-spin text-cyan-400" />
+                                            <div className="py-16 text-center text-zinc-500 dark:text-zinc-400 font-mono flex items-center justify-center gap-2">
+                                                <Loader2 size={16} className="animate-spin text-zinc-950 dark:text-white" />
                                                 <span className="text-xs">Connecting to Supabase...</span>
                                             </div>
                                         );
@@ -3324,7 +3388,7 @@ export default function Home() {
 
                                     if (sorted.length === 0) {
                                         return (
-                                            <div className="py-16 text-center text-gray-500 font-mono text-xs">
+                                            <div className="py-16 text-center text-zinc-500 dark:text-zinc-400 font-mono text-xs">
                                                 No accounts match "{trafficSearch}"
                                             </div>
                                         );
@@ -3340,13 +3404,13 @@ export default function Home() {
                                                         initial={{ opacity: 0, y: 6 }}
                                                         animate={{ opacity: 1, y: 0 }}
                                                         transition={{ duration: 0.18, delay: Math.min(idx * 0.02, 0.35) }}
-                                                        className="p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-all flex flex-col gap-2 shadow-sm"
+                                                        className="p-3 rounded-xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 transition-all flex flex-col gap-2 shadow-sm"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20 tracking-wider">
+                                                            <span className="font-mono text-xs font-bold text-zinc-950 dark:text-white bg-white dark:bg-white/10 px-2 py-0.5 rounded border border-zinc-200 dark:border-white/15 tracking-wider">
                                                                 {student.id}
                                                             </span>
-                                                            <span className="text-[10px] font-mono text-gray-400">
+                                                            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
                                                                 {student.last_visited_at ? (
                                                                     new Date(student.last_visited_at).toLocaleDateString(undefined, {
                                                                         month: 'short',
@@ -3355,42 +3419,42 @@ export default function Home() {
                                                                         minute: '2-digit'
                                                                     })
                                                                 ) : (
-                                                                    <span className="text-gray-600 italic">Never</span>
+                                                                    <span className="text-zinc-400 dark:text-zinc-600 italic">Never</span>
                                                                 )}
                                                             </span>
                                                         </div>
 
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <p className="text-xs font-bold text-white truncate">{student.name}</p>
+                                                            <p className="text-xs font-bold text-zinc-950 dark:text-white truncate">{student.name}</p>
                                                             {student.email ? (
-                                                                <span className="text-[10px] font-mono text-gray-400 truncate max-w-[140px]" title={student.email}>
+                                                                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[140px]" title={student.email}>
                                                                     {student.email}
                                                                 </span>
                                                             ) : (
-                                                                <span className="text-[9px] font-mono text-gray-600 uppercase italic">Unregistered</span>
+                                                                <span className="text-[9px] font-mono text-zinc-400 dark:text-zinc-600 uppercase italic">Unregistered</span>
                                                             )}
                                                         </div>
 
-                                                        <div className="flex items-center justify-between pt-1.5 border-t border-white/5 flex-wrap gap-1.5">
+                                                        <div className="flex items-center justify-between pt-1.5 border-t border-zinc-200 dark:border-white/10 flex-wrap gap-1.5">
                                                             <div className="flex items-center gap-1.5">
-                                                                <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${student.traffic_count > 0 ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-[0_0_8px_rgba(6,182,212,0.2)]' : 'bg-white/5 text-gray-500 border border-white/5'}`}>
+                                                                <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${student.traffic_count > 0 ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950' : 'bg-zinc-100 text-zinc-500 dark:bg-white/5 dark:text-zinc-500 border border-zinc-200 dark:border-white/10'}`}>
                                                                     {student.traffic_count || 0} {student.traffic_count === 1 ? 'open' : 'opens'}
                                                                 </span>
-                                                                <span className="text-[11px] font-mono text-gray-300 bg-white/5 px-2 py-0.5 rounded-full border border-white/5">
+                                                                <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 bg-white dark:bg-white/5 px-2 py-0.5 rounded-full border border-zinc-200 dark:border-white/10">
                                                                     {student.login_count || 0} logins
                                                                 </span>
                                                             </div>
                                                             {student.devices && student.devices.length > 0 ? (
                                                                 <div className="flex flex-wrap gap-1">
                                                                     {student.devices.map((d: any, didx: number) => (
-                                                                        <span key={didx} className="text-[10px] font-mono text-cyan-300/90 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20 flex items-center gap-1">
+                                                                        <span key={didx} className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 bg-white dark:bg-white/5 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-white/10 flex items-center gap-1">
                                                                             <span>{d.icon}</span>
                                                                             <span>{d.os} ({d.browser}){d.count > 1 ? ` ×${d.count}` : ''}</span>
                                                                         </span>
                                                                     ))}
                                                                 </div>
                                                             ) : student.device && student.device.type !== 'Unknown' ? (
-                                                                <span className="text-[10px] font-mono text-cyan-300/90 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20 flex items-center gap-1">
+                                                                <span className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 bg-white dark:bg-white/5 px-2 py-0.5 rounded-md border border-zinc-200 dark:border-white/10 flex items-center gap-1">
                                                                     <span>{student.device.icon}</span>
                                                                     <span>{student.device.os} ({student.device.browser})</span>
                                                                 </span>
@@ -3401,10 +3465,10 @@ export default function Home() {
                                             </div>
 
                                             {/* 💻 DESKTOP & TABLET VIEW: Sleek Table with Solid Sticky Header */}
-                                            <div className="hidden sm:block border border-white/10 rounded-2xl overflow-x-auto bg-white/[0.01]">
+                                            <div className="hidden sm:block border border-zinc-200 dark:border-white/10 rounded-2xl overflow-x-auto bg-white dark:bg-[#111114]">
                                                 <table className="w-full text-left border-collapse text-xs">
-                                                    <thead className="sticky top-0 z-10 bg-[#0e0e16] border-b border-white/10 shadow-md">
-                                                        <tr className="text-gray-400 font-mono uppercase text-[10px] tracking-wider">
+                                                    <thead className="sticky top-0 z-10 bg-zinc-50 dark:bg-[#16161A] border-b border-zinc-200 dark:border-white/10">
+                                                        <tr className="text-zinc-500 dark:text-zinc-400 font-mono uppercase text-[10px] tracking-wider">
                                                             <th className="p-3.5 pl-4">Student ID</th>
                                                             <th className="p-3.5">Name</th>
                                                             <th className="p-3.5">Email / Status</th>
@@ -3414,44 +3478,44 @@ export default function Home() {
                                                             <th className="p-3.5 pr-4 text-right">Last Active</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody className="divide-y divide-white/5 font-mono">
+                                                    <tbody className="divide-y divide-zinc-200 dark:divide-white/5 font-mono">
                                                         {sorted.map((student, idx) => (
                                                             <motion.tr 
                                                                 key={student.id} 
                                                                 initial={{ opacity: 0, y: 4 }}
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 transition={{ duration: 0.15, delay: Math.min(idx * 0.015, 0.3) }}
-                                                                className="hover:bg-white/[0.04] transition-colors group"
+                                                                className="hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors group"
                                                             >
                                                                 <td className="p-3.5 pl-4">
-                                                                    <span className="font-bold text-cyan-300 bg-cyan-500/10 px-2 py-1 rounded-md border border-cyan-500/20 tracking-wider">
+                                                                    <span className="font-bold text-zinc-950 dark:text-white bg-zinc-100 dark:bg-white/10 px-2 py-1 rounded-md border border-zinc-200 dark:border-white/15 tracking-wider">
                                                                         {student.id}
                                                                     </span>
                                                                 </td>
-                                                                <td className="p-3.5 font-sans font-medium text-white">
+                                                                <td className="p-3.5 font-sans font-medium text-zinc-950 dark:text-white">
                                                                     {student.name}
                                                                 </td>
                                                                 <td className="p-3.5">
                                                                     {student.email ? (
-                                                                        <span className="text-gray-300 text-[11px] truncate max-w-[180px] block" title={student.email}>
+                                                                        <span className="text-zinc-600 dark:text-zinc-300 text-[11px] truncate max-w-[180px] block" title={student.email}>
                                                                             {student.email}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-[10px] text-gray-600 uppercase italic">Unregistered</span>
+                                                                        <span className="text-[10px] text-zinc-400 dark:text-zinc-600 uppercase italic">Unregistered</span>
                                                                     )}
                                                                 </td>
                                                                 <td className="p-3.5">
                                                                     {student.devices && student.devices.length > 0 ? (
                                                                         <div className="flex flex-wrap items-center gap-1.5">
                                                                             {student.devices.map((d: any, didx: number) => (
-                                                                                <div key={didx} className="flex items-center gap-1.5 bg-white/[0.04] border border-white/10 px-2 py-1 rounded-lg">
+                                                                                <div key={didx} className="flex items-center gap-1.5 bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 px-2 py-1 rounded-lg">
                                                                                     <span className="text-sm">{d.icon}</span>
                                                                                     <div className="flex flex-col">
-                                                                                        <span className="text-white text-[11px] font-mono font-medium leading-tight flex items-center gap-1">
+                                                                                        <span className="text-zinc-950 dark:text-white text-[11px] font-mono font-medium leading-tight flex items-center gap-1">
                                                                                             {d.os}
-                                                                                            {d.count > 1 && <span className="text-[9px] text-cyan-300 font-bold font-mono">({d.count}x)</span>}
+                                                                                            {d.count > 1 && <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-bold font-mono">({d.count}x)</span>}
                                                                                         </span>
-                                                                                        <span className="text-[9px] text-gray-400 font-mono leading-tight">{d.browser}</span>
+                                                                                        <span className="text-[9px] text-zinc-500 dark:text-zinc-400 font-mono leading-tight">{d.browser}</span>
                                                                                     </div>
                                                                                 </div>
                                                                             ))}
@@ -3460,25 +3524,25 @@ export default function Home() {
                                                                         <div className="flex items-center gap-2">
                                                                             <span className="text-base">{student.device.icon}</span>
                                                                             <div className="flex flex-col">
-                                                                                <span className="text-white text-xs font-mono font-medium leading-tight">{student.device.os}</span>
-                                                                                <span className="text-[10px] text-gray-400 font-mono leading-tight">{student.device.browser} • {student.device.type}</span>
+                                                                                <span className="text-zinc-950 dark:text-white text-xs font-mono font-medium leading-tight">{student.device.os}</span>
+                                                                                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono leading-tight">{student.device.browser} • {student.device.type}</span>
                                                                             </div>
                                                                         </div>
                                                                     ) : (
-                                                                        <span className="text-[10px] font-mono text-gray-600 italic">No visit yet</span>
+                                                                        <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-600 italic">No visit yet</span>
                                                                     )}
                                                                 </td>
                                                                 <td className="p-3.5 text-center">
-                                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${student.traffic_count > 0 ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.2)]' : 'bg-white/5 text-gray-500 border border-white/5'}`}>
+                                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${student.traffic_count > 0 ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950' : 'bg-zinc-100 text-zinc-500 dark:bg-white/5 dark:text-zinc-500 border border-zinc-200 dark:border-white/10'}`}>
                                                                         {student.traffic_count || 0}
                                                                     </span>
                                                                 </td>
                                                                 <td className="p-3.5 text-center">
-                                                                    <span className="text-gray-300">
+                                                                    <span className="text-zinc-700 dark:text-zinc-300">
                                                                         {student.login_count || 0}
                                                                     </span>
                                                                 </td>
-                                                                <td className="p-3.5 pr-4 text-right text-gray-400 text-[11px]">
+                                                                <td className="p-3.5 pr-4 text-right text-zinc-500 dark:text-zinc-400 text-[11px]">
                                                                     {student.last_visited_at ? (
                                                                         new Date(student.last_visited_at).toLocaleString(undefined, {
                                                                             month: 'short',
@@ -3487,7 +3551,7 @@ export default function Home() {
                                                                             minute: '2-digit'
                                                                         })
                                                                     ) : (
-                                                                        <span className="text-gray-600 italic">Never</span>
+                                                                        <span className="text-zinc-400 dark:text-zinc-600 italic">Never</span>
                                                                     )}
                                                                 </td>
                                                             </motion.tr>
@@ -3505,40 +3569,40 @@ export default function Home() {
                             {/* Grid with Single Add and Batch CSV Import */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {/* Single Student Add */}
-                                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                     <div>
-                                        <h4 className="text-xs font-mono font-bold uppercase text-white flex items-center gap-2 mb-1">
-                                            <User size={14} className="text-cyan-400" /> Add Single Student
+                                        <h4 className="text-xs font-mono font-bold uppercase text-zinc-950 dark:text-white flex items-center gap-2 mb-1">
+                                            <User size={14} /> Add Single Student
                                         </h4>
-                                        <p className="text-[11px] text-gray-400 mb-4">Register an authorized student ID into the database.</p>
+                                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-4">Register an authorized student ID into the database.</p>
                                         <div className="space-y-3">
                                             <input
                                                 type="text"
                                                 placeholder="Student ID (e.g. 210101)"
                                                 value={newStudentForm.id}
                                                 onChange={(e) => setNewStudentForm({ ...newStudentForm, id: e.target.value.toUpperCase() })}
-                                                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono focus:border-cyan-500/50 uppercase"
+                                                className="w-full bg-white dark:bg-[#0D0D0F] border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-950 dark:text-white outline-none font-mono focus:border-zinc-950 dark:focus:border-white uppercase"
                                             />
                                             <input
                                                 type="text"
                                                 placeholder="Full Name (optional)"
                                                 value={newStudentForm.name}
                                                 onChange={(e) => setNewStudentForm({ ...newStudentForm, name: e.target.value })}
-                                                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-500/50"
+                                                className="w-full bg-white dark:bg-[#0D0D0F] border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
                                             />
                                             <input
                                                 type="email"
                                                 placeholder="Email Address (optional)"
                                                 value={newStudentForm.email}
                                                 onChange={(e) => setNewStudentForm({ ...newStudentForm, email: e.target.value })}
-                                                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-500/50"
+                                                className="w-full bg-white dark:bg-[#0D0D0F] border border-zinc-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
                                             />
                                         </div>
                                     </div>
                                     <button
                                         onClick={handleAddSingleStudent}
                                         disabled={isRosterLoading}
-                                        className="mt-4 w-full py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 hover:text-white rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        className="mt-4 w-full py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                                     >
                                         {isRosterLoading ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
                                         Add Student to Roster
@@ -3546,24 +3610,24 @@ export default function Home() {
                                 </div>
 
                                 {/* Batch CSV Import */}
-                                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between">
+                                <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 flex flex-col justify-between">
                                     <div>
-                                        <h4 className="text-xs font-mono font-bold uppercase text-white flex items-center gap-2 mb-1">
-                                            <Upload size={14} className="text-emerald-400" /> Batch CSV Import
+                                        <h4 className="text-xs font-mono font-bold uppercase text-zinc-950 dark:text-white flex items-center gap-2 mb-1">
+                                            <Upload size={14} /> Batch CSV Import
                                         </h4>
-                                        <p className="text-[11px] text-gray-400 mb-3">Paste multiple students: <span className="text-emerald-300 font-mono">ID, Name, Email</span> (one per line).</p>
+                                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-3">Paste multiple students: <span className="text-zinc-950 dark:text-white font-mono font-semibold">ID, Name, Email</span> (one per line).</p>
                                         <textarea
                                             rows={4}
                                             placeholder={`210101, Rahat Islam, rahat@du.ac.bd\n210102, Tanvir Ahmed, tanvir@du.ac.bd`}
                                             value={batchCsvText}
                                             onChange={(e) => setBatchCsvText(e.target.value)}
-                                            className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white outline-none font-mono focus:border-emerald-500/50 resize-none placeholder-gray-600"
+                                            className="w-full bg-white dark:bg-[#0D0D0F] border border-zinc-200 dark:border-white/10 rounded-xl p-3 text-xs text-zinc-950 dark:text-white outline-none font-mono focus:border-zinc-950 dark:focus:border-white resize-none placeholder-zinc-400 dark:placeholder-zinc-600"
                                         />
                                     </div>
                                     <button
                                         onClick={handleBatchImportStudents}
                                         disabled={isRosterLoading}
-                                        className="mt-4 w-full py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 hover:text-white rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        className="mt-4 w-full py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                                     >
                                         {isRosterLoading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
                                         Import Batch Roster
@@ -3572,19 +3636,19 @@ export default function Home() {
                             </div>
 
                             {/* Roster Table */}
-                            <div className="border border-white/10 rounded-2xl overflow-hidden bg-white/[0.01]">
-                                <div className="p-3 bg-[#0c0c12] border-b border-white/10 flex items-center justify-between">
-                                    <span className="text-xs font-mono uppercase text-gray-400 font-bold">
+                            <div className="border border-zinc-200 dark:border-white/10 rounded-2xl overflow-hidden bg-white dark:bg-[#111114]">
+                                <div className="p-3 bg-zinc-50 dark:bg-[#16161A] border-b border-zinc-200 dark:border-white/10 flex items-center justify-between">
+                                    <span className="text-xs font-mono uppercase text-zinc-700 dark:text-zinc-300 font-bold">
                                         Enrolled Students ({trafficData?.students?.length || 0})
                                     </span>
-                                    <div className="text-[11px] font-mono text-gray-500">
+                                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                                         Authorized for Portal Registration & Login
                                     </div>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left border-collapse text-xs">
                                         <thead>
-                                            <tr className="border-b border-white/10 text-gray-400 font-mono uppercase text-[10px] bg-white/[0.02]">
+                                            <tr className="border-b border-zinc-200 dark:border-white/10 text-zinc-500 dark:text-zinc-400 font-mono uppercase text-[10px] bg-zinc-50/70 dark:bg-white/[0.02]">
                                                 <th className="p-3 pl-4">Student ID</th>
                                                 <th className="p-3">Name</th>
                                                 <th className="p-3">Email</th>
@@ -3592,14 +3656,14 @@ export default function Home() {
                                                 <th className="p-3 pr-4 text-right">Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-white/5 font-mono">
+                                        <tbody className="divide-y divide-zinc-200 dark:divide-white/5 font-mono">
                                             {(trafficData?.students || []).map((student: any) => (
-                                                <tr key={student.id} className="hover:bg-white/[0.03] transition-colors">
-                                                    <td className="p-3 pl-4 font-bold text-cyan-300">{student.id}</td>
-                                                    <td className="p-3 text-white font-sans font-medium">{student.name}</td>
-                                                    <td className="p-3 text-gray-400">{student.email || <span className="text-gray-600 italic">None</span>}</td>
+                                                <tr key={student.id} className="hover:bg-zinc-50 dark:hover:bg-white/[0.03] transition-colors">
+                                                    <td className="p-3 pl-4 font-bold text-zinc-950 dark:text-white">{student.id}</td>
+                                                    <td className="p-3 text-zinc-900 dark:text-white font-sans font-medium">{student.name}</td>
+                                                    <td className="p-3 text-zinc-500 dark:text-zinc-400">{student.email || <span className="text-zinc-400 dark:text-zinc-600 italic">None</span>}</td>
                                                     <td className="p-3 text-center">
-                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${student.isRegistered ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}`}>
+                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${student.isRegistered ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-zinc-100 text-zinc-700 border border-zinc-200 dark:bg-white/10 dark:text-zinc-300 dark:border-white/15'}`}>
                                                             {student.isRegistered ? 'Registered' : 'Pending First Login'}
                                                         </span>
                                                     </td>
@@ -3607,7 +3671,7 @@ export default function Home() {
                                                         <button
                                                             onClick={() => handleDeleteStudent(student.id)}
                                                             title="Remove Student"
-                                                            className="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                                            className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:text-zinc-500 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors"
                                                         >
                                                             <Trash2 size={13} />
                                                         </button>
@@ -3624,70 +3688,64 @@ export default function Home() {
                     </motion.div>
                 )}
 
-                {/* ✨ GLASS ADD FOLDER MODAL ✨ */}
+                {/* ✨ MONOCHROME ADD FOLDER MODAL ✨ */}
                 {showAddFolderModal && (
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4">
-                        <div className="relative group w-full max-w-sm">
-                            <div className="relative bg-[#09090b]/60 backdrop-blur-2xl border border-white/10 p-6 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"></div>
-                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/20 rounded-br-sm"></div>
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/20 rounded-tl-sm"></div>
+                    <div className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+                        <div className="relative w-full max-w-sm">
+                            <div className="relative glass-modal border border-[#c59b27]/25 dark:border-white/15 p-6 rounded-2xl overflow-hidden">
+                                <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
+                                <button onClick={() => setShowAddFolderModal(false)} className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-950 dark:text-zinc-500 dark:hover:text-white transition"><X size={18} /></button>
 
-                                <button onClick={() => setShowAddFolderModal(false)} className="absolute top-4 right-4 text-gray-500 hover:text-white transition"><X size={18} /></button>
-
-                                <h3 className="text-lg font-black mb-5 text-white flex items-center gap-2 uppercase tracking-wide">
-                                    <FolderPlus size={18} className="text-cyan-400/80" /> New Directory
+                                <h3 className="text-lg font-bold mb-5 text-zinc-950 dark:text-white flex items-center gap-2 uppercase tracking-wide">
+                                    <FolderPlus size={18} /> New Directory
                                 </h3>
 
                                 <div className="space-y-4">
                                     <div className="relative">
-                                        <input className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono uppercase placeholder-gray-600" placeholder="DIR_CODE (e.g. STA 1201)" value={newFolderCode} onChange={(e) => setNewFolderCode(e.target.value)} />
+                                        <input className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-sm text-zinc-950 dark:text-white outline-none transition-colors font-mono uppercase placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="DIR_CODE (e.g. STA 1201)" value={newFolderCode} onChange={(e) => setNewFolderCode(e.target.value)} />
                                     </div>
                                     <div className="flex gap-3">
-                                        <select className="flex-1 bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-2.5 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={targetYear} onChange={(e) => setTargetYear(e.target.value)}>{["Year 1", "Year 2", "Year 3", "Year 4"].map(y => <option key={y} className="bg-[#09090b] text-white">{y}</option>)}</select>
-                                        <select className="flex-1 bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-2.5 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={targetSemester} onChange={(e) => setTargetSemester(e.target.value)}>{["Semester 1", "Semester 2"].map(s => <option key={s} className="bg-[#09090b] text-white">{s}</option>)}</select>
+                                        <select className="flex-1 bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={targetYear} onChange={(e) => setTargetYear(e.target.value)}>{["Year 1", "Year 2", "Year 3", "Year 4"].map(y => <option key={y} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{y}</option>)}</select>
+                                        <select className="flex-1 bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-2.5 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={targetSemester} onChange={(e) => setTargetSemester(e.target.value)}>{["Semester 1", "Semester 2"].map(s => <option key={s} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{s}</option>)}</select>
                                     </div>
-                                    <button onClick={handleCreateFolder} className="w-full bg-white/10 hover:bg-white/20 border border-white/10 py-3 rounded-lg text-white text-xs font-bold tracking-wider uppercase shadow-sm transition-all">Initialize Folder</button>
+                                    <button onClick={handleCreateFolder} className="w-full bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 py-3 rounded-xl text-xs font-bold tracking-wider uppercase shadow-sm transition-all">Initialize Folder</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 )}
 
-                {/* ✨ GLASS ADD FILE MODAL ✨ */}
+                {/* ✨ MONOCHROME ADD FILE MODAL ✨ */}
                 {showAddFileModal && (
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4">
-                        <div className="relative group w-full max-w-sm">
-                            <div className="relative bg-[#09090b]/60 backdrop-blur-2xl border border-white/10 p-6 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-fuchsia-400/30 to-transparent"></div>
-                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/20 rounded-br-sm"></div>
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/20 rounded-tl-sm"></div>
+                    <div className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+                        <div className="relative w-full max-w-sm">
+                            <div className="relative glass-modal border border-[#c59b27]/25 dark:border-white/15 p-6 rounded-2xl overflow-hidden">
+                                <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
+                                <button onClick={() => setShowAddFileModal(false)} className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-950 dark:text-zinc-500 dark:hover:text-white transition"><X size={18} /></button>
 
-                                <button onClick={() => setShowAddFileModal(false)} className="absolute top-4 right-4 text-gray-500 hover:text-white transition"><X size={18} /></button>
-
-                                <h3 className="text-lg font-black mb-5 text-white flex items-center gap-2 uppercase tracking-wide">
-                                    <File size={18} className="text-fuchsia-400/80" /> Inject File
+                                <h3 className="text-lg font-bold mb-5 text-zinc-950 dark:text-white flex items-center gap-2 uppercase tracking-wide">
+                                    <File size={18} /> Inject File
                                 </h3>
 
                                 <div className="space-y-4">
-                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={targetFolderCode} onChange={(e) => setTargetFolderCode(e.target.value)}>
-                                        <option value="" className="bg-[#09090b]">Select Target Directory</option>
-                                        {folders.map(f => <option key={f.id} value={f.code} className="bg-[#09090b]">{f.code} ({f.year})</option>)}
+                                    <select className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={targetFolderCode} onChange={(e) => setTargetFolderCode(e.target.value)}>
+                                        <option value="" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Select Target Directory</option>
+                                        {folders.map(f => <option key={f.id} value={f.code} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{f.code} ({f.year})</option>)}
                                     </select>
-                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={targetCategory} onChange={(e) => setTargetCategory(e.target.value)}>
-                                        {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#09090b]">{c}</option>)}
+                                    <select className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={targetCategory} onChange={(e) => setTargetCategory(e.target.value)}>
+                                        {CATEGORIES.map(c => <option key={c} value={c} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{c}</option>)}
                                     </select>
-                                    <input className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600" placeholder="FILE_DESIGNATION" value={newFileTitle} onChange={(e) => setNewFileTitle(e.target.value)} />
+                                    <input className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-sm text-zinc-950 dark:text-white outline-none transition-colors font-mono placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="FILE_DESIGNATION" value={newFileTitle} onChange={(e) => setNewFileTitle(e.target.value)} />
 
-                                    <div className="flex bg-black/40 p-1 rounded-lg border border-white/10">
-                                        <button onClick={() => setInputType("file")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${inputType === "file" ? "bg-white/15 text-white shadow-sm border border-white/5" : "text-gray-500 hover:text-gray-300"}`}>Upload</button>
-                                        <button onClick={() => setInputType("link")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${inputType === "link" ? "bg-white/15 text-white shadow-sm border border-white/5" : "text-gray-500 hover:text-gray-300"}`}>Link</button>
+                                    <div className="flex bg-zinc-100 dark:bg-[#141418] p-1 rounded-xl border border-zinc-200 dark:border-white/10">
+                                        <button onClick={() => setInputType("file")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-lg transition-colors ${inputType === "file" ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>Upload</button>
+                                        <button onClick={() => setInputType("link")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-lg transition-colors ${inputType === "link" ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>Link</button>
                                     </div>
 
                                     {inputType === "file" ? (
                                         <div className="flex flex-col gap-2">
-                                            <label className="flex items-center justify-center w-full p-5 border-2 border-dashed border-white/10 rounded-xl cursor-pointer hover:border-white/30 hover:bg-white/5 transition-all group">
-                                                <div className="flex flex-col items-center gap-2 text-gray-500 group-hover:text-gray-300 transition-colors">
+                                            <label className="flex items-center justify-center w-full p-5 border-2 border-dashed border-zinc-300 dark:border-white/15 rounded-xl cursor-pointer hover:border-zinc-950 dark:hover:border-white/40 hover:bg-zinc-50 dark:hover:bg-white/5 transition-all group">
+                                                <div className="flex flex-col items-center gap-2 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors">
                                                     <Upload size={24} className="group-hover:-translate-y-1 transition-transform" />
                                                     <span className="text-[10px] font-bold tracking-widest uppercase font-mono">Select Payload</span>
                                                 </div>
@@ -3699,7 +3757,7 @@ export default function Home() {
                                                 />
                                             </label>
                                             {uploadFile && (
-                                                <div className="text-[10px] font-mono text-center text-gray-300 bg-white/5 py-1.5 px-3 rounded truncate border border-white/10">
+                                                <div className="text-[10px] font-mono text-center text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-white/5 py-1.5 px-3 rounded-lg truncate border border-zinc-200 dark:border-white/10">
                                                     QUEUED: {uploadFile.name}
                                                 </div>
                                             )}
@@ -3707,7 +3765,7 @@ export default function Home() {
                                     ) : (
                                         <input
                                             key="link-input"
-                                            className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600"
+                                            className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-sm text-zinc-950 dark:text-white outline-none transition-colors font-mono placeholder-zinc-400 dark:placeholder-zinc-600"
                                             placeholder="PASTE_URL"
                                             value={driveLink || ""}
                                             onChange={(e) => setDriveLink(e.target.value)}
@@ -3715,12 +3773,12 @@ export default function Home() {
                                     )}
 
                                     {isUploading && (
-                                        <div className="w-full bg-black/60 h-1.5 rounded-full overflow-hidden border border-white/10">
-                                            <div className="bg-white/80 h-full transition-all duration-300 ease-out shadow-sm" style={{ width: `${uploadProgress}%` }}></div>
+                                        <div className="w-full bg-zinc-200 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+                                            <div className="bg-zinc-950 dark:bg-white h-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
                                         </div>
                                     )}
 
-                                    <button onClick={handleAddFile} disabled={isUploading} className="w-full bg-white/10 hover:bg-white/20 border border-white/10 py-3 rounded-lg text-white text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                                    <button onClick={handleAddFile} disabled={isUploading} className="w-full bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 py-3 rounded-xl text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
                                         {isUploading ? `UPLOADING [${Math.round(uploadProgress)}%]` : "Execute Injection"}
                                     </button>
                                 </div>
@@ -3731,39 +3789,36 @@ export default function Home() {
 
                 {/* ✏️ ADMIN EDIT / REPLACE FILE MODAL ✏️ */}
                 {editingFile && currentUser?.role === 'admin' && (
-                    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4">
-                        <div className="relative group w-full max-w-sm">
-                            <div className="relative bg-[#09090b]/80 backdrop-blur-2xl border border-amber-500/20 p-6 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)] overflow-hidden">
-                                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent"></div>
-                                <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/20 rounded-br-sm"></div>
-                                <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/20 rounded-tl-sm"></div>
+                    <div className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+                        <div className="relative w-full max-w-sm">
+                            <div className="relative glass-modal border border-[#c59b27]/25 dark:border-white/15 p-6 rounded-2xl overflow-hidden">
+                                <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
+                                <button onClick={() => !isEditingSubmit && setEditingFile(null)} disabled={isEditingSubmit} className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-950 dark:text-zinc-500 dark:hover:text-white transition disabled:opacity-40"><X size={18} /></button>
 
-                                <button onClick={() => !isEditingSubmit && setEditingFile(null)} disabled={isEditingSubmit} className="absolute top-4 right-4 text-gray-500 hover:text-white transition disabled:opacity-40"><X size={18} /></button>
-
-                                <h3 className="text-lg font-black mb-5 text-white flex items-center gap-2 uppercase tracking-wide">
-                                    <Pencil size={18} className="text-amber-400/90" /> Edit / Replace File
+                                <h3 className="text-lg font-bold mb-5 text-zinc-950 dark:text-white flex items-center gap-2 uppercase tracking-wide">
+                                    <Pencil size={18} /> Edit / Replace File
                                 </h3>
 
                                 <div className="space-y-4">
-                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={editFolderCode} onChange={(e) => setEditFolderCode(e.target.value)}>
-                                        <option value="" className="bg-[#09090b]">Select Target Directory</option>
-                                        {folders.map(f => <option key={f.id} value={f.code} className="bg-[#09090b]">{f.code} ({f.year})</option>)}
+                                    <select className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={editFolderCode} onChange={(e) => setEditFolderCode(e.target.value)}>
+                                        <option value="" className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">Select Target Directory</option>
+                                        {folders.map(f => <option key={f.id} value={f.code} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{f.code} ({f.year})</option>)}
                                     </select>
-                                    <select className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-xs text-gray-300 outline-none transition-colors font-mono uppercase" value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
-                                        {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#09090b]">{c}</option>)}
+                                    <select className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-xs text-zinc-700 dark:text-zinc-200 outline-none transition-colors font-mono uppercase" value={editCategory} onChange={(e) => setEditCategory(e.target.value)}>
+                                        {CATEGORIES.map(c => <option key={c} value={c} className="bg-white text-zinc-950 dark:bg-[#111114] dark:text-white">{c}</option>)}
                                     </select>
-                                    <input className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600" placeholder="FILE_DESIGNATION" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+                                    <input className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-sm text-zinc-950 dark:text-white outline-none transition-colors font-mono placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="FILE_DESIGNATION" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
 
-                                    <div className="flex bg-black/40 p-1 rounded-lg border border-white/10">
-                                        <button type="button" onClick={() => setEditReplaceMode("none")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "none" ? "bg-white/15 text-white shadow-sm border border-white/5" : "text-gray-500 hover:text-gray-300"}`}>Keep File</button>
-                                        <button type="button" onClick={() => setEditReplaceMode("file")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "file" ? "bg-amber-500/20 text-amber-200 shadow-sm border border-amber-500/30" : "text-gray-500 hover:text-gray-300"}`}>Reupload</button>
-                                        <button type="button" onClick={() => setEditReplaceMode("link")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-md transition-colors ${editReplaceMode === "link" ? "bg-cyan-500/20 text-cyan-200 shadow-sm border border-cyan-500/30" : "text-gray-500 hover:text-gray-300"}`}>New Link</button>
+                                    <div className="flex bg-zinc-100 dark:bg-[#141418] p-1 rounded-xl border border-zinc-200 dark:border-white/10">
+                                        <button type="button" onClick={() => setEditReplaceMode("none")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-lg transition-colors ${editReplaceMode === "none" ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>Keep File</button>
+                                        <button type="button" onClick={() => setEditReplaceMode("file")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-lg transition-colors ${editReplaceMode === "file" ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>Reupload</button>
+                                        <button type="button" onClick={() => setEditReplaceMode("link")} className={`flex-1 text-[10px] font-bold tracking-wider uppercase py-2 rounded-lg transition-colors ${editReplaceMode === "link" ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm" : "text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"}`}>New Link</button>
                                     </div>
 
                                     {editReplaceMode === "file" && (
                                         <div className="flex flex-col gap-2">
-                                            <label className="flex items-center justify-center w-full p-4 border-2 border-dashed border-amber-500/25 rounded-xl cursor-pointer hover:border-amber-400/50 hover:bg-amber-500/5 transition-all group">
-                                                <div className="flex flex-col items-center gap-1.5 text-gray-400 group-hover:text-amber-200 transition-colors">
+                                            <label className="flex items-center justify-center w-full p-4 border-2 border-dashed border-zinc-300 dark:border-white/15 rounded-xl cursor-pointer hover:border-zinc-950 dark:hover:border-white/40 hover:bg-zinc-50 dark:hover:bg-white/5 transition-all group">
+                                                <div className="flex flex-col items-center gap-1.5 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-white transition-colors">
                                                     <Upload size={22} className="group-hover:-translate-y-0.5 transition-transform" />
                                                     <span className="text-[10px] font-bold tracking-widest uppercase font-mono">Select New Version</span>
                                                 </div>
@@ -3775,11 +3830,11 @@ export default function Home() {
                                                 />
                                             </label>
                                             {editUploadFile && (
-                                                <div className="text-[10px] font-mono text-center text-amber-200 bg-amber-500/10 py-1.5 px-3 rounded truncate border border-amber-500/20">
+                                                <div className="text-[10px] font-mono text-center text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-white/5 py-1.5 px-3 rounded-lg truncate border border-zinc-200 dark:border-white/10">
                                                     NEW VERSION: {editUploadFile.name}
                                                 </div>
                                             )}
-                                            <p className="text-[10px] font-mono text-gray-400 text-center">
+                                            <p className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 text-center">
                                                 The previous file on Google Drive will be trashed once replaced.
                                             </p>
                                         </div>
@@ -3789,24 +3844,24 @@ export default function Home() {
                                         <div className="flex flex-col gap-1.5">
                                             <input
                                                 key="edit-link-input"
-                                                className="w-full bg-black/40 border border-white/10 focus:border-white/20 rounded-lg p-3 text-sm text-gray-100 outline-none transition-colors font-mono placeholder-gray-600"
+                                                className="w-full bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 focus:border-zinc-950 dark:focus:border-white rounded-xl p-3 text-sm text-zinc-950 dark:text-white outline-none transition-colors font-mono placeholder-zinc-400 dark:placeholder-zinc-600"
                                                 placeholder="PASTE_NEW_DRIVE_URL"
                                                 value={editDriveLink}
                                                 onChange={(e) => setEditDriveLink(e.target.value)}
                                             />
-                                            <p className="text-[10px] font-mono text-gray-400 text-center">
+                                            <p className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 text-center">
                                                 Previous Google Drive file will be trashed if replaced.
                                             </p>
                                         </div>
                                     )}
 
                                     {isEditingSubmit && editReplaceMode === "file" && (
-                                        <div className="w-full bg-black/60 h-1.5 rounded-full overflow-hidden border border-white/10">
-                                            <div className="bg-amber-400/90 h-full transition-all duration-300 ease-out shadow-sm" style={{ width: `${editUploadProgress}%` }}></div>
+                                        <div className="w-full bg-zinc-200 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+                                            <div className="bg-zinc-950 dark:bg-white h-full transition-all duration-300 ease-out" style={{ width: `${editUploadProgress}%` }}></div>
                                         </div>
                                     )}
 
-                                    <button onClick={handleEditFile} disabled={isEditingSubmit} className="w-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 py-3 rounded-lg text-amber-100 text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                                    <button onClick={handleEditFile} disabled={isEditingSubmit} className="w-full bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 py-3 rounded-xl text-xs font-bold tracking-wider uppercase shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
                                         {isEditingSubmit
                                             ? (editReplaceMode === "file" ? `UPLOADING [${Math.round(editUploadProgress)}%]` : "SAVING...")
                                             : (editReplaceMode === "none" ? "Save Changes" : "Replace & Save")}
@@ -3816,34 +3871,134 @@ export default function Home() {
                         </div>
                     </div>
                 )}
+
+                {/* 👤 USER ACCOUNT ACTIVITY MODAL */}
+                {showUserProfileModal && currentUser && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setShowUserProfileModal(false)}
+                        className="fixed inset-0 bg-black/50 dark:bg-black/75 backdrop-blur-md z-[70] flex items-center justify-center p-4"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.96, y: 12, opacity: 0 }}
+                            animate={{ scale: 1, y: 0, opacity: 1 }}
+                            exit={{ scale: 0.96, y: 12, opacity: 0 }}
+                            transition={{ type: "spring", damping: 26, stiffness: 320 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative w-full max-w-sm glass-modal border border-[#c59b27]/30 dark:border-white/15 p-6 rounded-3xl overflow-hidden"
+                        >
+                            <div className="gold-hairline absolute top-0 left-0 right-0 h-[1.5px]" />
+                            <button
+                                onClick={() => setShowUserProfileModal(false)}
+                                className="absolute top-4 right-4 p-1.5 rounded-lg text-zinc-400 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-500 dark:hover:text-white dark:hover:bg-white/10 transition"
+                                aria-label="Close"
+                            >
+                                <X size={16} />
+                            </button>
+
+                            <div className="flex items-center gap-3.5 mb-5">
+                                <div className="w-12 h-12 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/45 dark:border-transparent flex items-center justify-center text-base font-bold shrink-0 shadow-sm">
+                                    {currentUser.name.charAt(0)}
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                            {currentUser.role === 'admin' ? 'Super Admin' : 'Student'}
+                                        </span>
+                                        <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                                            {currentUser.id}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-base font-bold text-zinc-950 dark:text-white truncate mt-1">
+                                        {currentUser.name}
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-[#c59b27]/20 dark:border-white/10 flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-white/10 text-[#8a6518] dark:text-white flex items-center justify-center shrink-0">
+                                        <Clock size={16} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Last Login Time</p>
+                                        <p className="text-xs font-semibold text-zinc-950 dark:text-white mt-0.5 truncate">
+                                            {formatLastLogin(currentUser.last_login_at)}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-[#c59b27]/20 dark:border-white/10 flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-white/10 text-[#8a6518] dark:text-white flex items-center justify-center shrink-0">
+                                        <LogIn size={16} />
+                                    </div>
+                                    <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
+                                        <div>
+                                            <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Total Logins</p>
+                                            <p className="text-xs font-semibold text-zinc-950 dark:text-white mt-0.5">
+                                                {currentUser.login_count ?? 1} {(currentUser.login_count ?? 1) === 1 ? 'time' : 'times'}
+                                            </p>
+                                        </div>
+                                        {currentUser.role !== 'admin' && typeof currentUser.traffic_count === 'number' && (
+                                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-white/10">
+                                                {currentUser.traffic_count} opens
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-[#c59b27]/20 dark:border-white/10 flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-white/10 text-[#8a6518] dark:text-white flex items-center justify-center shrink-0">
+                                        <GraduationCap size={16} />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Using STAT · NOTES For</p>
+                                        <p className="text-xs font-semibold text-zinc-950 dark:text-white mt-0.5">
+                                            {formatMemberDuration(currentUser.member_since)}
+                                        </p>
+                                        {currentUser.member_since && (
+                                            <p className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 mt-0.5">
+                                                Since {new Date(currentUser.member_since).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
             </AnimatePresence>
 
             {/* ✨ COVER GENERATOR MODAL ✨ */}
             {showCoverGenerator && (
-                <div className="fixed inset-0 bg-[#050505] z-[70] flex flex-col overflow-hidden">
-                    <div className="h-14 border-b border-white/10 flex items-center px-4 justify-between bg-[#0a0a0c]/80 backdrop-blur-md shrink-0 print:hidden">
-                        <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-200 to-cyan-200 tracking-widest uppercase flex items-center gap-2"><FileText size={18} /> Cover Page Generator</span>
-                        <button onClick={() => setShowCoverGenerator(false)} className="text-gray-500 hover:text-white transition"><X size={24} /></button>
+                <div className="fixed inset-0 bg-[#faf8f3] dark:bg-[#09090B] z-[70] flex flex-col overflow-hidden">
+                    <div className="gold-hairline h-[1.5px] w-full shrink-0 print:hidden" />
+                    <div className="h-14 border-b border-[#c59b27]/20 dark:border-white/10 flex items-center px-4 justify-between glass-surface shrink-0 print:hidden">
+                        <span className="font-bold text-zinc-950 dark:text-white tracking-widest uppercase flex items-center gap-2 text-sm"><FileText size={18} className="text-[#8a6518] dark:text-white" /> Cover Page Generator</span>
+                        <button onClick={() => setShowCoverGenerator(false)} className="text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"><X size={24} /></button>
                     </div>
                     <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-                        <div className="w-full md:w-1/3 bg-[#0a0a0c]/80 border-r border-white/10 p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4 print:hidden">
-                            <h3 className="text-sm font-bold text-white uppercase tracking-widest mb-2 border-b border-white/10 pb-2">Configuration</h3>
-                            <input className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full" placeholder="Assignment no:" value={coverDetails.assignmentNo} onChange={e => setCoverDetails({ ...coverDetails, assignmentNo: e.target.value })} />
-                            <input className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full" placeholder="Course Name:" value={coverDetails.courseName} onChange={e => setCoverDetails({ ...coverDetails, courseName: e.target.value })} />
-                            <input className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full" placeholder="Course Code:" value={coverDetails.courseCode} onChange={e => setCoverDetails({ ...coverDetails, courseCode: e.target.value })} />
+                        <div className="w-full md:w-1/3 glass-surface border-r border-[#c59b27]/20 dark:border-white/10 p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4 print:hidden">
+                            <h3 className="text-sm font-bold text-zinc-950 dark:text-white uppercase tracking-widest mb-2 border-b border-zinc-200 dark:border-white/10 pb-2">Configuration</h3>
+                            <input className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="Assignment no:" value={coverDetails.assignmentNo} onChange={e => setCoverDetails({ ...coverDetails, assignmentNo: e.target.value })} />
+                            <input className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="Course Name:" value={coverDetails.courseName} onChange={e => setCoverDetails({ ...coverDetails, courseName: e.target.value })} />
+                            <input className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="Course Code:" value={coverDetails.courseCode} onChange={e => setCoverDetails({ ...coverDetails, courseCode: e.target.value })} />
 
-                            <textarea className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full resize-none h-24" placeholder="Submitted to:&#10;Dr. XYZ&#10;Professor..." value={coverDetails.submittedTo} onChange={e => setCoverDetails({ ...coverDetails, submittedTo: e.target.value })} />
+                            <textarea className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full resize-none h-24 placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="Submitted to:&#10;Dr. XYZ&#10;Professor..." value={coverDetails.submittedTo} onChange={e => setCoverDetails({ ...coverDetails, submittedTo: e.target.value })} />
 
-                            <textarea className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full resize-none h-24" placeholder="Submitted by:&#10;Munif&#10;Section: A" value={coverDetails.submittedBy} onChange={e => setCoverDetails({ ...coverDetails, submittedBy: e.target.value })} />
+                            <textarea className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full resize-none h-24 placeholder-zinc-400 dark:placeholder-zinc-600" placeholder="Submitted by:&#10;Munif&#10;Section: A" value={coverDetails.submittedBy} onChange={e => setCoverDetails({ ...coverDetails, submittedBy: e.target.value })} />
 
-                            <input className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full" type="text" placeholder="Student ID (e.g. B21...)" value={coverDetails.studentId} onChange={e => setCoverDetails({ ...coverDetails, studentId: e.target.value })} />
+                            <input className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full placeholder-zinc-400 dark:placeholder-zinc-600" type="text" placeholder="Student ID (e.g. B21...)" value={coverDetails.studentId} onChange={e => setCoverDetails({ ...coverDetails, studentId: e.target.value })} />
 
-                            <input className="bg-black/40 border border-white/10 p-3 rounded-lg text-white font-mono text-xs focus:border-cyan-500/50 outline-none w-full" type="text" placeholder="Submission Date (e.g. 10 October 2026)" value={coverDetails.date} onChange={e => setCoverDetails({ ...coverDetails, date: e.target.value })} />
+                            <input className="bg-zinc-50 dark:bg-[#141418] border border-zinc-200 dark:border-white/10 p-3 rounded-xl text-zinc-950 dark:text-white font-mono text-xs focus:border-zinc-950 dark:focus:border-white outline-none w-full placeholder-zinc-400 dark:placeholder-zinc-600" type="text" placeholder="Submission Date (e.g. 10 October 2026)" value={coverDetails.date} onChange={e => setCoverDetails({ ...coverDetails, date: e.target.value })} />
 
-                            <button onClick={() => window.print()} className="mt-4 bg-gradient-to-r from-cyan-600 to-fuchsia-600 hover:from-cyan-500 hover:to-fuchsia-500 py-3 rounded-lg text-white font-bold tracking-widest uppercase shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all flex items-center justify-center gap-2">Print Document</button>
+                            <button onClick={() => window.print()} className="mt-4 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 py-3 rounded-xl font-bold tracking-widest uppercase shadow-sm transition-all flex items-center justify-center gap-2">Print Document</button>
                         </div>
 
-                        <div className="flex-1 bg-[#1a1a1e] p-4 md:p-8 overflow-auto print:p-0 print:bg-white print:m-0 print:overflow-visible">
+                        <div className="flex-1 bg-zinc-200 dark:bg-[#18181B] p-4 md:p-8 overflow-auto print:p-0 print:bg-white print:m-0 print:overflow-visible">
                             <div className="min-w-[210mm] flex justify-center items-start">
                                 {/* A4 Paper */}
                                 <div className="bg-white w-[210mm] min-h-[297mm] shadow-2xl px-[20mm] pb-[20mm] pt-[15mm] text-black font-sans relative print:shadow-none print:w-[210mm] print:h-[297mm] print:p-0 flex flex-col justify-start">
@@ -3938,13 +4093,13 @@ export default function Home() {
                         initial={{ opacity: 0, y: 30, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.9 }}
-                        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 border border-cyan-500/50 text-cyan-200 px-5 py-3 rounded-2xl shadow-[0_10px_35px_rgba(6,182,212,0.35)] backdrop-blur-xl flex items-center gap-3 text-xs sm:text-sm font-medium tracking-wide max-w-[90vw]"
+                        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-zinc-800 dark:border-zinc-200 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium tracking-wide max-w-[90vw]"
                     >
-                        <Sparkles size={18} className="text-cyan-400 shrink-0 animate-pulse" />
+                        <Sparkles size={18} className="shrink-0" />
                         <span>{aiNotice}</span>
                         <button
                             onClick={() => setAiNotice(null)}
-                            className="p-1 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition ml-2"
+                            className="p-1 rounded-lg hover:bg-white/10 dark:hover:bg-black/10 transition ml-2"
                         >
                             <X size={14} />
                         </button>

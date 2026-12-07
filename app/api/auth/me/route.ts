@@ -15,22 +15,39 @@ export async function GET() {
         }
 
         const decoded: any = jwt.verify(token, JWT_SECRET);
-        const userObj = { ...decoded };
+        const userObj: any = { ...decoded };
+        const tokenIssuedIso = decoded.iat ? new Date(decoded.iat * 1000).toISOString() : null;
 
         if (decoded.role === 'student' && decoded.id) {
             try {
                 const { data: student } = await supabaseServer
                     .from('students')
-                    .select('traffic_count, login_count')
+                    .select('*')
                     .eq('id', decoded.id)
                     .single();
                 if (student) {
                     userObj.traffic_count = student.traffic_count || 0;
                     userObj.login_count = student.login_count || 0;
+                    userObj.last_login_at = student.last_visited_at || tokenIssuedIso;
+
+                    let memberSince: string | null = student.created_at || null;
+                    if (!memberSince) {
+                        const { data: earliestLog } = await supabaseServer
+                            .from('traffic_logs')
+                            .select('visited_at')
+                            .eq('student_id', decoded.id)
+                            .order('visited_at', { ascending: true })
+                            .limit(1)
+                            .maybeSingle();
+                        memberSince = earliestLog?.visited_at || student.last_visited_at || tokenIssuedIso;
+                    }
+                    userObj.member_since = memberSince;
                 }
             } catch {
                 // Graceful fallback to token data if db read fails
             }
+        } else if (decoded.role === 'admin') {
+            userObj.last_login_at = tokenIssuedIso;
         }
 
         return NextResponse.json({ success: true, user: userObj });
