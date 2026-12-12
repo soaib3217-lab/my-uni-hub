@@ -28,18 +28,20 @@ export default function ScrollReactiveBackground({
     const waveTranslateX = useTransform(smoothProgress, [0, 1], [0, -35]);
 
     return (
-        <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden z-0 select-none"
-        >
-            {/* Subtle warm champagne / silver base wash */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#f8f3e8]/60 via-transparent to-[#f3ead5]/70 dark:from-white/[0.04] dark:via-transparent dark:to-white/[0.03]" />
-
-            {/* 1. Hairline top scroll progress bar */}
+        <>
+            {/* 1. Hairline top scroll progress bar (above scrollable cards) */}
             <motion.div
+                aria-hidden="true"
                 style={{ scaleX: smoothProgress }}
-                className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-[#8a6518] via-[#d4a843] to-[#b8860b] dark:from-white/70 dark:via-white dark:to-white/70 origin-left z-30"
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#8a6518] via-[#d4a843] to-[#b8860b] dark:from-white/70 dark:via-white dark:to-white/70 origin-left z-30"
             />
+
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden z-0 select-none"
+            >
+                {/* Subtle warm champagne / silver base wash */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#f8f3e8]/60 via-transparent to-[#f3ead5]/70 dark:from-white/[0.04] dark:via-transparent dark:to-white/[0.03]" />
 
             {/* 2. Parallax architectural dot grid */}
             <motion.div
@@ -127,6 +129,7 @@ export default function ScrollReactiveBackground({
                     strokeWidth="0.9"
                 />
             </motion.svg>
-        </div>
+            </div>
+        </>
     );
 }

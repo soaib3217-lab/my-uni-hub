@@ -70,7 +70,7 @@ export default function BrandLogo({
                 <span className="text-[#b8860b] dark:text-zinc-500 font-light text-xs">·</span>
                 <span
                     className={`${
-                        compact ? "text-xs" : size === "lg" ? "text-base" : "text-sm"
+                        compact ? "text-sm" : size === "lg" ? "text-xl" : "text-base"
                     } font-medium tracking-[0.14em] uppercase text-zinc-600 dark:text-zinc-300 transition-colors duration-300`}
                 >
                     NOTES

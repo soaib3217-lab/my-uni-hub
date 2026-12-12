@@ -23,6 +23,7 @@ import GpaCalculatorModal from '@/components/GpaCalculatorModal';
 import QuizModal from '@/components/QuizModal';
 import CheatSheetModal from '@/components/CheatSheetModal';
 import FlashcardsModal from '@/components/FlashcardsModal';
+import PdfCanvasViewer from '@/components/PdfCanvasViewer';
 import { useTheme } from '@/components/ThemeProvider';
 import BrandLogo from '@/components/BrandLogo';
 import ScrollReactiveBackground from '@/components/ScrollReactiveBackground';
@@ -227,6 +228,7 @@ export default function Home() {
     const [totalFileCount, setTotalFileCount] = useState(0);
     const [selectedFile, setSelectedFile] = useState<any>(null);
     const [iframeLoading, setIframeLoading] = useState(true);
+    const [useDriveFallback, setUseDriveFallback] = useState(false);
 
     // Expand States
     const [expandedYears, setExpandedYears] = useState<string[]>([]);
@@ -1557,6 +1559,7 @@ export default function Home() {
                     category: (updatedCourse.category || '').trim()
                 });
                 if (data.pdfReplaced) {
+                    setUseDriveFallback(false);
                     setIframeLoading(true);
                 }
             }
@@ -1607,6 +1610,7 @@ export default function Home() {
         }
         setShowCheatSheetModal(false);
         setShowQuizModal(false);
+        setUseDriveFallback(false);
         setIframeLoading(true);
         if (typeof window !== 'undefined') {
             const url = new URL(window.location.href);
@@ -1660,6 +1664,7 @@ export default function Home() {
                 setShowQuizModal(false);
                 const match = files.find(f => f.id === fileParam);
                 if (match) {
+                    setUseDriveFallback(false);
                     setSelectedFile(match);
                     if (match.year && !expandedYears.includes(match.year)) {
                         setExpandedYears(prev => [...prev, match.year]);
@@ -1708,8 +1713,8 @@ export default function Home() {
             </AnimatePresence>
 
             {/* ✨ ARCHITECTURAL FROSTED GLASS SIDEBAR ✨ */}
-            <aside className={`fixed md:relative inset-y-0 left-0 w-80 glass-surface border-r border-[#c59b27]/20 dark:border-white/10 flex flex-col z-50 transform transition-transform duration-300 ease-out will-change-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} shadow-xl md:shadow-none`}>
-                <div className="p-5 border-b border-[#c59b27]/20 dark:border-white/10 flex flex-col gap-4 bg-transparent relative overflow-hidden">
+            <aside className={`fixed md:relative inset-y-0 left-0 w-80 glass-surface border-r border-[#b8860b]/40 dark:border-white/20 flex flex-col z-50 transform transition-transform duration-300 ease-out will-change-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} shadow-xl md:shadow-[4px_0_24px_-12px_rgba(138,101,24,0.16)] dark:md:shadow-[4px_0_28px_-12px_rgba(0,0,0,0.8)]`}>
+                <div className="p-5 border-b border-[#b8860b]/35 dark:border-white/20 flex flex-col gap-4 bg-transparent relative overflow-hidden">
                     <div className="flex justify-between items-center gap-2">
                         <div className="cursor-pointer group" onClick={handleGoHome}>
                             <BrandLogo />
@@ -1719,7 +1724,7 @@ export default function Home() {
                                 onClick={toggleTheme}
                                 title={theme === 'dark' ? "Switch to White Mode" : "Switch to Black Mode"}
                                 aria-label="Toggle color theme"
-                                className="p-2 rounded-xl bg-white/80 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 border border-[#c59b27]/25 hover:border-[#b8860b]/50 dark:border-white/10 transition-all active:scale-95 cursor-pointer"
+                                className="p-2 rounded-xl bg-white/90 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-300 border border-[#b8860b]/45 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 transition-all active:scale-95 cursor-pointer shadow-xs"
                             >
                                 {themeMounted && theme === 'dark' ? <Sun size={15} /> : <Moon size={15} className="text-[#8a6518] dark:text-zinc-300" />}
                             </button>
@@ -1728,13 +1733,13 @@ export default function Home() {
                     </div>
 
                     <div className="flex gap-2">
-                        <button onClick={handleGoHome} className="p-2.5 bg-white/80 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 rounded-xl text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition border border-[#c59b27]/25 hover:border-[#b8860b]/50 dark:border-white/10">
+                        <button onClick={handleGoHome} className="p-2.5 bg-white/90 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10 rounded-xl text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition border border-[#b8860b]/45 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 shadow-xs">
                             <HomeIcon size={16} />
                         </button>
 
                         <div className="relative group flex-1">
                             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-[#8a6518] dark:group-focus-within:text-white transition-colors z-10" />
-                            <input className="relative z-10 w-full bg-white/75 dark:bg-white/5 text-xs text-zinc-950 dark:text-zinc-100 pl-9 pr-8 py-2.5 rounded-xl outline-none border border-[#c59b27]/25 dark:border-white/10 focus:border-[#b8860b] dark:focus:border-white/40 focus:bg-white dark:focus:bg-white/10 transition-all placeholder-zinc-400 dark:placeholder-zinc-500 font-sans tracking-wide" placeholder="Search resources..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value.toLowerCase())} />
+                            <input className="relative z-10 w-full bg-white/90 dark:bg-white/5 text-xs text-zinc-950 dark:text-zinc-100 pl-9 pr-8 py-2.5 rounded-xl outline-none border border-[#b8860b]/45 dark:border-white/22 focus:border-[#8a6518] dark:focus:border-white/50 focus:bg-white dark:focus:bg-white/10 transition-all placeholder-zinc-400 dark:placeholder-zinc-500 font-sans tracking-wide shadow-xs" placeholder="Search resources..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value.toLowerCase())} />
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
@@ -1753,7 +1758,7 @@ export default function Home() {
                             whileTap={{ scale: 0.99 }}
                             onClick={handleOpenUserProfile}
                             title="View Account Activity"
-                            className="flex items-center gap-3.5 glass-card border border-[#c59b27]/25 hover:border-[#b8860b]/60 dark:border-white/10 dark:hover:border-white/30 p-2.5 rounded-2xl relative overflow-hidden group cursor-pointer transition-colors"
+                            className="flex items-center gap-3.5 glass-card border border-[#b8860b]/45 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 p-2.5 rounded-2xl relative overflow-hidden group cursor-pointer transition-colors"
                         >
                             {/* Avatar */}
                             <div className="relative w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-[#c59b27]/45 dark:border-transparent shrink-0 shadow-sm">
@@ -1776,7 +1781,7 @@ export default function Home() {
 
                 <div className="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar pb-20">
                     {!currentUser && (
-                        <div className="p-3 mb-3 rounded-2xl glass-card border border-[#c59b27]/28 dark:border-white/10 flex items-center justify-between gap-2">
+                        <div className="p-3 mb-3 rounded-2xl glass-card border border-[#b8860b]/45 dark:border-white/22 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-[#b8860b] dark:bg-white animate-pulse shrink-0" />
                                 <div className="leading-tight">
@@ -1803,7 +1808,7 @@ export default function Home() {
 
                             <AnimatePresence>
                                 {expandedYears.includes(yData.year) && (
-                                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden ml-3 pl-3 border-l border-zinc-200 dark:border-white/10">
+                                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden ml-3 pl-3 border-l border-[#b8860b]/35 dark:border-white/20">
                                         {yData.semesters.map((sData) => (
                                             <div key={sData.sem}>
                                                 <button onClick={() => toggleState(setExpandedSemesters, `${yData.year}-${sData.sem}`)} className="w-full flex items-center gap-2 p-2 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-lg text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white mt-1 font-mono uppercase">
@@ -1831,7 +1836,7 @@ export default function Home() {
                                                                 </button>
 
                                                                 {expandedCourses.includes(folder.code) && (
-                                                                    <div className="ml-3 pl-2 border-l border-zinc-200 dark:border-white/10 mt-1 space-y-1">
+                                                                    <div className="ml-3 pl-2 border-l border-[#b8860b]/35 dark:border-white/20 mt-1 space-y-1">
                                                                         {CATEGORIES.map(cat => {
                                                                             const catLower = cat.trim().toLowerCase();
                                                                             const catFiles = files.filter(f => (f.course_code || '').trim().toLowerCase() === fCode && (f.category || '').trim().toLowerCase() === catLower && f.title.toLowerCase().includes(searchTerm));
@@ -1906,7 +1911,7 @@ export default function Home() {
                     ))}
                 </div>
 
-                <div className="p-3.5 border-t border-[#c59b27]/20 dark:border-white/10 glass-surface flex items-center gap-2 relative">
+                <div className="p-3.5 border-t border-[#b8860b]/35 dark:border-white/20 glass-surface flex items-center gap-2 relative">
                     {!currentUser ? (
                         <>
                             <button
@@ -1918,14 +1923,14 @@ export default function Home() {
                             <button
                                 onClick={() => setShowGpaModal(true)}
                                 title="Semester GPA & CGPA Calculator"
-                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                             >
                                 <Calculator size={15} />
                             </button>
                             <button
                                 onClick={() => setShowCoverGenerator(true)}
                                 title="Cover Page Generator"
-                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                className="p-2.5 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                             >
                                 <FileText size={15} />
                             </button>
@@ -1935,7 +1940,7 @@ export default function Home() {
                             <button
                                 onClick={handleLogout}
                                 title="Logout"
-                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                             >
                                 <Lock size={15} />
                             </button>
@@ -1943,7 +1948,7 @@ export default function Home() {
                                 <button
                                     onClick={() => { setShowTrafficModal(true); fetchTrafficAnalytics(); }}
                                     title="Account Traffic, Analytics & Student Roster"
-                                    className="p-2 rounded-xl transition text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                    className="p-2 rounded-xl transition text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                                 >
                                     <BarChart2 size={15} />
                                 </button>
@@ -1951,19 +1956,19 @@ export default function Home() {
                             <button
                                 onClick={() => setShowGpaModal(true)}
                                 title="Semester GPA & CGPA Calculator"
-                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                             >
                                 <Calculator size={15} />
                             </button>
                             <button
                                 onClick={() => setShowCoverGenerator(true)}
                                 title="Cover Page Generator"
-                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/5"
+                                className="p-2 rounded-xl transition text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 bg-white dark:bg-white/5"
                             >
                                 <FileText size={15} />
                             </button>
                             <div className="flex-1 flex gap-1.5">
-                                <button onClick={() => setShowAddFolderModal(true)} className="flex-1 bg-white dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-900 dark:text-zinc-100 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold border border-zinc-200 dark:border-white/10 transition uppercase py-2"><FolderPlus size={13} /> Folder</button>
+                                <button onClick={() => setShowAddFolderModal(true)} className="flex-1 bg-white dark:bg-white/5 hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-900 dark:text-zinc-100 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold border border-[#b8860b]/40 hover:border-[#8a6518]/75 dark:border-white/22 dark:hover:border-white/45 transition uppercase py-2"><FolderPlus size={13} /> Folder</button>
                                 <button onClick={() => setShowAddFileModal(true)} className="flex-1 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold transition uppercase py-2"><Plus size={13} /> File</button>
                             </div>
                         </>
@@ -1974,7 +1979,7 @@ export default function Home() {
             <div className="flex-1 flex flex-col relative bg-transparent w-full max-w-full overflow-hidden">
                 {/* Mobile Header */}
                 {!selectedFile && (
-                    <div className="md:hidden h-14 border-b border-[#c59b27]/20 dark:border-white/10 flex items-center px-4 justify-between glass-surface shrink-0 z-20">
+                    <div className="md:hidden h-14 border-b border-[#b8860b]/35 dark:border-white/20 flex items-center px-4 justify-between glass-surface shrink-0 z-20">
                         <div onClick={handleGoHome} className="cursor-pointer">
                             <BrandLogo compact size="sm" />
                         </div>
@@ -1983,7 +1988,7 @@ export default function Home() {
                                 onClick={toggleTheme}
                                 title={theme === 'dark' ? "Switch to White Mode" : "Switch to Black Mode"}
                                 aria-label="Toggle color theme"
-                                className="p-1.5 rounded-lg bg-white/80 dark:bg-white/5 border border-[#c59b27]/25 dark:border-white/10 text-zinc-700 dark:text-zinc-300"
+                                className="p-1.5 rounded-lg bg-white/90 dark:bg-white/5 border border-[#b8860b]/40 dark:border-white/22 text-zinc-700 dark:text-zinc-300"
                             >
                                 {themeMounted && theme === 'dark' ? <Sun size={15} /> : <Moon size={15} className="text-[#8a6518] dark:text-zinc-300" />}
                             </button>
@@ -2387,91 +2392,106 @@ export default function Home() {
                             </div>
 
                             <div className="relative flex-1 w-full bg-white dark:bg-[#09090B] overflow-hidden flex flex-col">
-                                <AnimatePresence>
-                                    {iframeLoading && (
-                                        <motion.div 
-                                            initial={{ opacity: 1 }}
-                                            animate={{ opacity: 1 }}
-                                            exit={{ opacity: 0 }}
-                                            transition={{ duration: 0.35, ease: "easeOut" }}
-                                            className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md gap-5 select-none pointer-events-none"
-                                        >
-                                            <div className="relative w-16 h-16 flex items-center justify-center">
-                                                <motion.div
-                                                    animate={{ rotate: [0, 360] }}
-                                                    transition={{
-                                                        duration: 1.2,
-                                                        repeat: Infinity,
-                                                        ease: "linear"
-                                                    }}
-                                                    className="absolute inset-0 rounded-full border-2 border-zinc-200 border-t-zinc-950 dark:border-zinc-800 dark:border-t-white"
-                                                />
-
-                                                <motion.div
-                                                    animate={{ rotate: [360, 0] }}
-                                                    transition={{
-                                                        duration: 1.8,
-                                                        repeat: Infinity,
-                                                        ease: "linear",
-                                                        delay: 0.15
-                                                    }}
-                                                    className="absolute inset-1.5 rounded-full border border-dashed border-zinc-300 border-t-zinc-700 dark:border-zinc-700 dark:border-t-zinc-300"
-                                                />
-
-                                                <motion.div
-                                                    animate={{ y: [-2, 2, -2] }}
-                                                    transition={{
-                                                        duration: 2,
-                                                        repeat: Infinity,
-                                                        ease: "easeInOut",
-                                                        delay: 0.1
-                                                    }}
-                                                    className="relative z-10 flex items-center justify-center"
-                                                >
-                                                    <FileText size={20} className="text-zinc-950 dark:text-white" />
-                                                </motion.div>
-                                            </div>
-
-                                            <div className="flex flex-col items-center gap-2 px-4 text-center">
-                                                <motion.p 
-                                                    initial={{ opacity: 0, y: 6 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ duration: 0.3, delay: 0.18 }}
-                                                    className="text-xs font-mono font-bold tracking-widest uppercase text-zinc-950 dark:text-white"
-                                                >
-                                                    INITIALIZING PREVIEW
-                                                </motion.p>
-                                                
-                                                <motion.p 
-                                                    initial={{ opacity: 0, y: 6 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ duration: 0.3, delay: 0.32 }}
-                                                    className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono max-w-sm truncate"
-                                                >
-                                                    {selectedFile.title}
-                                                </motion.p>
-
+                                {!useDriveFallback ? (
+                                    <PdfCanvasViewer
+                                        key={`${selectedFile.id}-${selectedFile.pdf_url}`}
+                                        pdfUrl={selectedFile.pdf_url}
+                                        title={selectedFile.title}
+                                        onFallback={() => {
+                                            setUseDriveFallback(true);
+                                            setIframeLoading(true);
+                                        }}
+                                        onLoaded={() => setIframeLoading(false)}
+                                    />
+                                ) : (
+                                    <>
+                                        <AnimatePresence>
+                                            {iframeLoading && (
                                                 <motion.div 
-                                                    initial={{ opacity: 0, scaleX: 0.8 }}
-                                                    animate={{ opacity: 1, scaleX: 1 }}
-                                                    transition={{ duration: 0.35, delay: 0.45 }}
-                                                    className="w-32 h-1 bg-zinc-200 dark:bg-white/10 rounded-full overflow-hidden relative mt-1"
+                                                    initial={{ opacity: 1 }}
+                                                    animate={{ opacity: 1 }}
+                                                    exit={{ opacity: 0 }}
+                                                    transition={{ duration: 0.35, ease: "easeOut" }}
+                                                    className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/95 dark:bg-[#09090B]/95 backdrop-blur-md gap-5 select-none pointer-events-none"
                                                 >
-                                                    <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-zinc-950 dark:via-white to-transparent animate-shimmer" />
-                                                </motion.div>
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
+                                                    <div className="relative w-16 h-16 flex items-center justify-center">
+                                                        <motion.div
+                                                            animate={{ rotate: [0, 360] }}
+                                                            transition={{
+                                                                duration: 1.2,
+                                                                repeat: Infinity,
+                                                                ease: "linear"
+                                                            }}
+                                                            className="absolute inset-0 rounded-full border-2 border-zinc-200 border-t-zinc-950 dark:border-zinc-800 dark:border-t-white"
+                                                        />
 
-                                <iframe
-                                    key={`${selectedFile.id}-${selectedFile.pdf_url}`}
-                                    src={getCleanPreviewUrl(selectedFile.pdf_url)}
-                                    className="flex-1 border-0 bg-white dark:bg-[#09090B] -mx-3 w-[calc(100%+24px)] dark:mx-0 dark:w-full md:mx-0 md:w-full"
-                                    title="Preview"
-                                    loading="eager"
-                                    onLoad={() => setIframeLoading(false)}
-                                />
+                                                        <motion.div
+                                                            animate={{ rotate: [360, 0] }}
+                                                            transition={{
+                                                                duration: 1.8,
+                                                                repeat: Infinity,
+                                                                ease: "linear",
+                                                                delay: 0.15
+                                                            }}
+                                                            className="absolute inset-1.5 rounded-full border border-dashed border-zinc-300 border-t-zinc-700 dark:border-zinc-700 dark:border-t-zinc-300"
+                                                        />
+
+                                                        <motion.div
+                                                            animate={{ y: [-2, 2, -2] }}
+                                                            transition={{
+                                                                duration: 2,
+                                                                repeat: Infinity,
+                                                                ease: "easeInOut",
+                                                                delay: 0.1
+                                                            }}
+                                                            className="relative z-10 flex items-center justify-center"
+                                                        >
+                                                            <FileText size={20} className="text-zinc-950 dark:text-white" />
+                                                        </motion.div>
+                                                    </div>
+
+                                                    <div className="flex flex-col items-center gap-2 px-4 text-center">
+                                                        <motion.p 
+                                                            initial={{ opacity: 0, y: 6 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            transition={{ duration: 0.3, delay: 0.18 }}
+                                                            className="text-xs font-mono font-bold tracking-widest uppercase text-zinc-950 dark:text-white"
+                                                        >
+                                                            INITIALIZING PREVIEW
+                                                        </motion.p>
+                                                        
+                                                        <motion.p 
+                                                            initial={{ opacity: 0, y: 6 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            transition={{ duration: 0.3, delay: 0.32 }}
+                                                            className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono max-w-sm truncate"
+                                                        >
+                                                            {selectedFile.title}
+                                                        </motion.p>
+
+                                                        <motion.div 
+                                                            initial={{ opacity: 0, scaleX: 0.8 }}
+                                                            animate={{ opacity: 1, scaleX: 1 }}
+                                                            transition={{ duration: 0.35, delay: 0.45 }}
+                                                            className="w-32 h-1 bg-zinc-200 dark:bg-white/10 rounded-full overflow-hidden relative mt-1"
+                                                        >
+                                                            <div className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-zinc-950 dark:via-white to-transparent animate-shimmer" />
+                                                        </motion.div>
+                                                    </div>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+
+                                        <iframe
+                                            key={`${selectedFile.id}-${selectedFile.pdf_url}`}
+                                            src={getCleanPreviewUrl(selectedFile.pdf_url)}
+                                            className="flex-1 border-0 bg-white dark:bg-[#09090B] -mx-3.5 w-[calc(100%+28px)] -mb-3.5 h-[calc(100%+14px)] dark:mx-0 dark:w-full dark:mb-0 dark:h-full"
+                                            title="Preview"
+                                            loading="eager"
+                                            onLoad={() => setIframeLoading(false)}
+                                        />
+                                    </>
+                                )}
                             </div>
 
                             <button onClick={() => setIsAiOpen(!isAiOpen)} className="absolute bottom-6 right-6 bg-zinc-950 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 p-4 rounded-full shadow-lg hover:-translate-y-1 transition-all duration-300 z-10 flex items-center justify-center border border-zinc-800 dark:border-zinc-200 group">
